@@ -6,7 +6,6 @@
 
 - Cloudflare Worker（主入口）：**https://modubox.xiaoyiy626.dpdns.org/**
   - 备用域名：https://leibox.xiaoyiy626.dpdns.org/
-  - workers.dev：https://modubox.mr-jijiayi.workers.dev/
 - GitHub Pages：**https://jijiayi0626.github.io/modubox/**
 - 源码仓库：https://github.com/jijiayi0626/modubox
 
