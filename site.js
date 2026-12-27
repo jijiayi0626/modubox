@@ -73,8 +73,8 @@
   }
 
   function demoFrameUrl(slug) {
-    if (slug === 'country-menu') return 'country-menu.html?preview=1';
-    if (slug.startsWith('nav-')) return 'assets/nav/' + encodeURIComponent(slug) + '.html?open=1';
+    if (slug === 'country-menu') return 'country-menu.html?preview=1&v=20261227d';
+    if (slug.startsWith('nav-')) return 'assets/nav/' + encodeURIComponent(slug) + '.html?open=1&v=20261227d';
     return 'demos/' + encodeURIComponent(slug) + '.html';
   }
   function standaloneUrl(slug) { return 'demos/' + encodeURIComponent(slug) + '.html'; }
@@ -256,7 +256,7 @@
     const frame = $('#cm-frame');
     if (!frame) return;
     const dark = $('#cm-dark'), loop = $('#cm-loop'), reset = $('#cm-reset');
-    const base = 'country-menu.html?preview=1';
+    const base = 'country-menu.html?preview=1&v=20261227d';
     const params = new URLSearchParams(location.search);
     const st = { dark: params.get('dark') === '1', loop: params.get('loop') === '1', lang: params.get('lang') || '' };
 
