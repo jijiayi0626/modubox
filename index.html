@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeiBox 复刻 · 为你的页面，挑一箱好玩的组件</title>
+<meta name="description" content="LeiBox 复刻：122 个趣味组件、六框架源码、LeiBox Skill，以及手工复刻的地标语言切换菜单与五种导航动效。">
+<link rel="stylesheet" href="site.css?v=20261227b">
+</head>
+<body>
+<a class="skip" href="#library">跳到组件库</a>
+
+<!-- ============ 顶部导航 ============ -->
+<header class="nav" id="top">
+  <div class="nav-in">
+    <a class="brand" href="#top" aria-label="LeiBox 复刻 首页">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">LeiBox</span>
+      <span class="brand-tag">复刻</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#library">组件</a>
+      <a href="#country">地标语言</a>
+      <a href="#navs">导航五种</a>
+      <a href="#source">源码</a>
+      <a href="#skill">Skill</a>
+    </nav>
+    <div class="nav-right">
+      <a class="ghost" href="https://github.com/leishifu666/LeiBox" target="_blank" rel="noreferrer">原版 GitHub ↗</a>
+      <a class="pill" href="#library">浏览组件</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ============ Hero ============ -->
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">学习复刻 · 不是官方站</p>
+    <h1>为你的页面，<br>挑一箱<span class="nb">好玩的组件</span><span class="dot">。</span></h1>
+    <p class="lede">免费预览网页组件和动效。<br>点开示例，查看用法和源码。</p>
+    <div class="hero-actions">
+      <a class="btn solid" href="#country">看最酷的那个 → 地标语言切换</a>
+      <a class="btn plain" href="#library">先逛逛 122 个组件</a>
+    </div>
+  </div>
+
+  <div class="hero-tiles" aria-label="速览数据">
+    <div class="tile">
+      <p class="tile-k">组件</p>
+      <p class="tile-v">122</p>
+      <p class="tile-s">11 类，持续增加</p>
+    </div>
+    <div class="tile">
+      <p class="tile-k">六种框架</p>
+      <p class="tile-v">6</p>
+      <p class="tile-s">React · Vue · Svelte · Solid · Preact · Vanilla</p>
+    </div>
+    <div class="tile wide">
+      <div class="tile-row">
+        <p class="tile-k">LeiBox Skill</p>
+        <p class="tile-sub">装一次，用上全部组件</p>
+      </div>
+      <div class="cmd">
+        <code id="skill-cmd">npx skills add https://leibox.pantoria.cn --skill leibox</code>
+        <button type="button" class="copy" data-copy="#skill-cmd" aria-label="复制 Skill 安装命令">复制</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 122 + 1 ============ -->
+<section class="band plus" id="plus">
+  <div class="wrap">
+    <p class="kicker">122 + 1</p>
+    <h2>「122 + 1」的 <span class="plus-inline">+1</span>，到底是什么？</h2>
+    <div class="plus-grid">
+      <div class="plus-big" aria-hidden="true">
+        <span class="plus-num">122</span>
+        <span class="plus-op">+</span>
+        <span class="plus-one">1</span>
+      </div>
+      <div class="plus-copy">
+        <p><strong>122</strong> 是组件库里可以直接预览、复制、按六种框架取源码的组件数：菜单与导航 21、液态玻璃 22、按钮与输入 16、图集与轮播 10、卡片 15、文字 3、提示与状态 9、拖拽与编辑 6、页面与转场 8、表面与质感 5、背景与物体 13。</p>
+        <p><strong>+1</strong> 是装一次就能“替你找组件、选框架、拿源码”的 <b>LeiBox Skill</b>。它不增加一个组件——它让 AI 会逛这个站：你说需求，它按用途推荐 1–3 个组件，再把你选的框架整套源码拉进项目。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 组件库 ============ -->
+<section class="band" id="library">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="kicker">Library</p>
+        <h2>逛逛组件库</h2>
+      </div>
+      <div class="view-switch" role="group" aria-label="切换视图">
+        <button type="button" class="vs" data-view="grid" aria-pressed="true" title="网格视图">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+          网格
+        </button>
+        <button type="button" class="vs" data-view="list" aria-pressed="false" title="列表视图">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="14" height="2.5" rx="1.25"/><rect x="1" y="6.75" width="14" height="2.5" rx="1.25"/><rect x="1" y="11.5" width="14" height="2.5" rx="1.25"/></svg>
+          列表
+        </button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="cats" id="cats" role="tablist" aria-label="组件分类"></div>
+      <label class="search">
+        <span class="sr">搜索组件</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.5 10.5 14 14"/></svg>
+        <input id="q" type="search" placeholder="搜名称、关键词，比如「语言」「玻璃」「导航」" autocomplete="off">
+        <kbd>⌘K</kbd>
+      </label>
+    </div>
+    <p class="count" id="lib-count" aria-live="polite"></p>
+    <div class="lib" id="lib" data-view="grid"></div>
+    <p class="empty" id="empty" hidden>没有匹配的组件，换个关键词试试。</p>
+  </div>
+</section>
+
+<!-- ============ CountryMenu 实机 ============ -->
+<section class="band tinted" id="country">
+  <div class="wrap">
+    <div class="sec-head col">
+      <div>
+        <p class="kicker">复刻 01 · 最酷的那个</p>
+        <h2>地标语言切换菜单 <span class="en">Landmark Language Menu</span></h2>
+        <p class="desc">切换语言时，菜单文字逐字翻转——每个词先向上翻走，新词再一字一字错峰落下；与此同时，一幅小小的地标从分隔线上升起：纽约的楼群、新天鹅堡、圣家堂、基督像、热气球与渡船、富士山、宝塔与灯笼。悬停右侧语言名，地标会提前“预演”。</p>
+      </div>
+    </div>
+
+    <div class="country-layout">
+      <div class="country-stage">
+        <div class="stage-chrome">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="chrome-title">country-menu.html · 实机</span>
+          <div class="chrome-actions">
+            <button type="button" class="chip" id="cm-dark" aria-pressed="false">深色</button>
+            <button type="button" class="chip" id="cm-loop" aria-pressed="false">自动轮播</button>
+            <button type="button" class="chip" id="cm-reset">重置</button>
+          </div>
+        </div>
+        <iframe id="cm-frame" class="frame cm-frame" src="country-menu.html?preview=1" title="地标语言切换菜单 · 交互实机" loading="eager"></iframe>
+        <p class="frame-tip">点右下角「语言 · Language」→ 列表展开 → 选一种语言。也可以直接命令行参数：<code>?dark=1</code>、<code>?loop=1</code>、<code>?lang=ja</code>。</p>
+      </div>
+
+      <aside class="country-aside">
+        <div class="ai-card">
+          <p class="kicker">带走它</p>
+          <h3>复制给 AI</h3>
+          <p class="muted">视频里那个按钮：不下载代码，先把「怎么复刻」讲给 AI 听；或者直接拿整个 ZIP 包。</p>
+          <div class="ai-actions">
+            <button type="button" class="btn solid sm" id="copy-prompt"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2l1.6 4.2L14 7l-4.4 1.6L8 12.8 6.4 8.6 2 7l4.4-1.6z"/></svg>复制给 AI 的提示词</button>
+            <button type="button" class="btn outline sm" id="dl-zip"><svg class="ico download" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v7.6M4.8 6.8 8 10l3.2-3.2M2.6 13h10.8"/></svg>下载 ZIP</button>
+          </div>
+          <div class="ai-menu" id="ai-menu" hidden>
+            <button type="button" data-act="prompt">复制提示词（Recreation prompt）</button>
+            <button type="button" data-act="usage">复制用法片段（Usage）</button>
+            <button type="button" data-act="files">复制文件清单（4 个文件）</button>
+          </div>
+          <details class="prompt-details">
+            <summary>先看看提示词长什么样</summary>
+            <pre id="prompt-preview"></pre>
+          </details>
+        </div>
+
+        <ol class="steps">
+          <li><b>1.</b> <span>点开菜单，列表里悬停「日本語」——地标立刻预演成富士山。</span></li>
+          <li><b>2.</b> <span>点选它：旧地标退场，新地标升起，菜单四行字逐字翻转。</span></li>
+          <li><b>3.</b> <span>四行之间：主题开关、列数切换、地球图标都会跟着动。</span></li>
+        </ol>
+      </aside>
+    </div>
+
+    <div class="lang-strip" aria-label="七种语言地标">
+      <figure><img loading="lazy" src="assets/lands/en.jpg" alt="en 纽约" data-land="en"><figcaption>EN · 纽约</figcaption></figure>
+      <figure><img loading="lazy" src="assets/lands/de.jpg" alt="de 新天鹅堡" data-land="de"><figcaption>DE · 新天鹅堡</figcaption></figure>
+      <figure><img loading="lazy" src="assets/lands/es.jpg" alt="es 圣家堂" data-land="es"><figcaption>ES · 圣家堂</figcaption></figure>
+      <figure><img loading="lazy" src="assets/lands/pt.jpg" alt="pt 基督像" data-land="pt"><figcaption>PT · 基督像</figcaption></figure>
+      <figure><img loading="lazy" src="assets/lands/tr.jpg" alt="tr 清真寺" data-land="tr"><figcaption>TR · 清真寺</figcaption></figure>
+      <figure><img loading="lazy" src="assets/lands/ja.jpg" alt="ja 富士山" data-land="ja"><figcaption>JA · 富士山</figcaption></figure>
+      <figure><img loading="lazy" src="assets/lands/zh.jpg" alt="zh 宝塔" data-land="zh"><figcaption>ZH · 宝塔</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 导航五种 ============ -->
+<section class="band" id="navs">
+  <div class="wrap">
+    <div class="sec-head col">
+      <div>
+        <p class="kicker">复刻 02 · 菜单与导航 21 种中的 5 种</p>
+        <h2>双栏变形、侧推、底部伸展、胶囊展开、下推式抽屉</h2>
+        <p class="desc">这五个导航是从 LeiBox 的 <code>motion-core/navigation</code> 里复刻的：每个页面都按原版的 660×350 舞台缩放（窗口宽高比 &lt; 1.12 时自动切到 375×553 窄屏比例），点右上角或按钮即可开合，ESC 关闭。</p>
+      </div>
+    </div>
+    <div class="navs" id="navs-grid"></div>
+  </div>
+</section>
+
+<!-- ============ 六框架源码 ============ -->
+<section class="band tinted" id="source">
+  <div class="wrap">
+    <div class="sec-head col">
+      <div>
+        <p class="kicker">从预览到源码</p>
+        <h2>一个组件，六种框架版本 <span class="en">country-menu · 4 files</span></h2>
+        <p class="desc">仍以地标语言切换菜单为例：同一份 Engine（CountryMenuEngine.js，~519 KB），六份薄薄的框架外壳。切换标签看每份入口源码、安装命令和用法。</p>
+      </div>
+    </div>
+
+    <div class="code-card">
+      <div class="code-head">
+        <div class="code-title">
+          <h3>组件源码</h3>
+          <p class="code-meta"><span id="fw-files">4 个文件</span> · <span id="fw-lines">—</span></p>
+        </div>
+        <button type="button" class="btn outline sm" id="copy-code">复制代码</button>
+      </div>
+      <div class="fw-tabs" role="tablist" aria-label="框架" id="fw-tabs"></div>
+      <div class="fw-body">
+        <div class="fw-install"><span class="fw-label">安装</span><code id="fw-install"></code></div>
+        <pre class="fw-code"><code id="fw-code"></code></pre>
+        <div class="fw-cols">
+          <div>
+            <p class="fw-sub">怎么用（Usage）</p>
+            <pre class="fw-usage"><code id="fw-usage"></code></pre>
+          </div>
+          <div>
+            <p class="fw-sub">文件清单</p>
+            <ul class="fw-files" id="fw-filelist"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Skill ============ -->
+<section class="band" id="skill">
+  <div class="wrap">
+    <div class="sec-head col">
+      <div>
+        <p class="kicker">AI-ready</p>
+        <h2>LeiBox Skill：让 AI 帮你找组件、选框架、拿到源码</h2>
+      </div>
+    </div>
+    <div class="skill-grid">
+      <div class="skill-card">
+        <p class="tile-k">安装（装一次，全库可用）</p>
+        <div class="cmd big">
+          <code id="skill-cmd-2">npx skills add https://leibox.pantoria.cn --skill leibox</code>
+          <button type="button" class="copy" data-copy="#skill-cmd-2" aria-label="复制安装命令">复制</button>
+        </div>
+        <p class="muted">装好后，在 Claude Code / Codex / Cursor / WorkBuddy / DeepSeek Harness 里直接说需求，例如：</p>
+        <ul class="quotes">
+          <li>“给图片生成过程加一个等待反馈，用 React”</li>
+          <li>“我想做那种超酷的切换语言菜单，不要粒子”</li>
+          <li>“长文章节导航，Vue”</li>
+        </ul>
+        <p class="muted small">它每次读最新的 <code>/ai/catalog.json</code>，不用克隆仓库、不用 API Key。</p>
+      </div>
+      <div class="skill-card dark">
+        <p class="tile-k light">123 = 122 + 1 的来源</p>
+        <p class="skill-big">122</p>
+        <p class="skill-cap">个组件，六种框架</p>
+        <hr>
+        <p class="skill-big">+ 1</p>
+        <p class="skill-cap">个 Skill，装一次，帮你挑、帮你取</p>
+        <p class="skill-note">没有 Skill：你自己在 122 个里翻、自己看文档、自己拼文件。<br>有了 Skill：把需求说出来，它推荐 1–3 个、按你的框架整套拿回来。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="band" id="faq">
+  <div class="wrap narrow">
+    <div class="sec-head col">
+      <div>
+        <p class="kicker">FAQ</p>
+        <h2>常见问题</h2>
+      </div>
+    </div>
+    <details class="faq" open>
+      <summary>这是 LeiBox 官网吗？</summary>
+      <p>不是。这是一份学习性的复刻：地标语言切换菜单与五种导航是按原版交互手写复刻的，组件目录数据与封面图取自公开接口 <code>leibox.pantoria.cn/ai/catalog.json</code>。原站：<a href="https://leibox.pantoria.cn" target="_blank" rel="noreferrer">leibox.pantoria.cn</a>，源码：<a href="https://github.com/leishifu666/LeiBox" target="_blank" rel="noreferrer">github.com/leishifu666/LeiBox</a>。</p>
+    </details>
+    <details class="faq">
+      <summary>「复制给 AI」的提示词是干什么用的？</summary>
+      <p>它把「这个组件长什么样、交互怎么动、拆成哪些文件、代码怎么组织」写成一段 AI 能直接照做的说明书，粘进任意聊天框即可让 AI 帮你复刻一份。ZIP 则是把同一组件的源码文件打包下载。</p>
+    </details>
+    <details class="faq">
+      <summary>为什么是 122 + 1，而不是 123 个组件？</summary>
+      <p>因为 +1 不是一个组件，而是一个 Skill。组件数量会变，Skill 只要装一次，之后 122 个（以及以后更多）都能让 AI 帮你取。</p>
+    </details>
+    <details class="faq">
+      <summary>六种框架版本有什么区别？</summary>
+      <p>核心逻辑都在一份 <code>CountryMenuEngine.js</code> 里，React / Vue / Svelte / Solid / Preact / Vanilla 各自只多一份 20 行左右的“挂载壳”：负责创建宿主节点、传入 options、卸载时调用 <code>destroy()</code>。</p>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <p class="brand small"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">LeiBox</span><span class="brand-tag">复刻</span></p>
+      <p class="muted small">学习用途复刻 · 数据来自公开接口 · 原版 © 雷师傅</p>
+    </div>
+    <nav class="foot-links" aria-label="页脚">
+      <a href="#library">组件库</a>
+      <a href="#country">地标语言</a>
+      <a href="#navs">导航五种</a>
+      <a href="#source">源码</a>
+      <a href="https://github.com/leishifu666/LeiBox" target="_blank" rel="noreferrer">原版 GitHub ↗</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/catalog-data.js?v=20261227b"></script>
+<script src="assets/fw-snippets-data.js?v=20261227b"></script>
+<script src="site.js?v=20261227b"></script>
+</body>
+</html>

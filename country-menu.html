@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>地标语言切换菜单 · CountryMenu</title>
+  <meta name="description" content="复刻自 LeiBox 的地标语言切换菜单：语言卷轴、逐字翻转、地标升起。">
+  <link rel="stylesheet" href="country-menu.css?v=20261227b">
+  <style>
+    html, body { margin: 0; height: 100%; }
+    body {
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #f4f4f4;
+      transition: background-color .28s ease-out;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    /* 跟着菜单的深浅色走（与原版 .library-demo 舞台一致） */
+    body:has(.country-menu[data-dark]) { background: #0a0a0a; }
+
+    /* 演示参数：?lang=de&dark=1&preview=1&loop=1 —— 也可直接删掉整段作为纯组件使用 */
+    .cm-hint {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      translate: -50% 0;
+      color: #9a9a9a;
+      font-size: 12px;
+      line-height: 1.4;
+      letter-spacing: .04em;
+      white-space: normal;
+      text-align: center;
+      max-width: calc(100% - 28px);
+      user-select: none;
+      pointer-events: none;
+      transition: color .28s ease-out;
+    }
+    body:has(.country-menu[data-dark]) .cm-hint { color: #6b6b70; }
+  </style>
+</head>
+<body>
+  <div id="cm-app" data-country-menu-mount></div>
+  <div class="cm-hint">点开右下角「语言 · Language」试试点选 —— 地标会跟着换一座</div>
+  <script src="assets/country-lands-data.js?v=20261227b"></script>
+  <script src="country-menu.js?v=20261227b"></script>
+</body>
+</html>
