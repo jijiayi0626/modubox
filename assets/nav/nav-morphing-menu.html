@@ -2,228 +2,82 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>双栏变形菜单</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双栏变形菜单 · ModuBox 导航</title>
 <style>
-html,body{margin:0;height:100%;background:transparent}
-body{display:grid;place-items:center;overflow:hidden}
-.nav-shell{position:relative;width:100%;height:100%;}
-.stage{position:absolute;left:0;top:0;width:660px;height:350px;transform-origin:top left}
-.motion-body{height:var(--motion-height);overflow:clip}
-.stage{position:relative;overflow:clip;isolation:isolate;transform-origin:top left;background:#fff;color:#141414;font:400 7px/1.3 NavGeist,Arial,sans-serif;letter-spacing:-.025em;text-align:left;--out:cubic-bezier(.21,.83,.23,1);--smooth:cubic-bezier(.72,0,.16,1);--snap:cubic-bezier(.18,.95,.25,1.08)}
-.stage *{box-sizing:border-box}
-:where(button,input){font:inherit;color:inherit;letter-spacing:inherit;text-align:inherit;background:none;cursor:pointer;border:0;padding:0;margin:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.stage button:focus-visible,.stage input:focus-visible{outline:2px solid #258bff;outline-offset:1px;box-shadow:0 0 0 4px #fff;z-index:20}
-button{position:relative}
-.stage button:active{opacity:.8}
-img,video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.stage svg{vertical-align:middle;flex:none}
-:where(h1,p){margin:0;font-weight:inherit;position:absolute;letter-spacing:-.052em;line-height:1}
-main,.shade,nav,header,footer{position:absolute}
-main,.shade{inset:0}
-main{overflow:clip;isolation:isolate}
-main>img{position:absolute;inset:0}
-header,footer{display:flex;align-items:center;justify-content:space-between}
-nav{z-index:3;inset:0}
-header{z-index:4}
-.shade{background:#07070d;opacity:0;transition:opacity .42s;pointer-events:none;z-index:2}
-.open .shade{opacity:.55;pointer-events:auto}
-/* Let the wider label size the control. Both states share one icon position. */
-.stage .toggle{position:absolute;z-index:6;white-space:nowrap;display:grid}
-.toggle>span{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:5px;transition:opacity .2s}
-.toggle i{font-style:normal;flex:none}
-.toggle .opened,.open .toggle .closed{opacity:0}
-.open .toggle .opened{opacity:1}
-.round-toggle>span{justify-content:flex-end;gap:var(--label-gap)}
-.round-toggle>span>i,.round-toggle:before{width:var(--diameter);height:var(--diameter);border-radius:50%;display:grid;place-items:center}
-.round-toggle:before{content:"";grid-area:1/1;place-self:center end;z-index:-1;background:var(--disc);transition:background-color .32s}
-.open .round-toggle:before{background:var(--accent)}
-.round-toggle .opened svg{rotate:-90deg;transition:rotate .5s var(--out)}
-.open .round-toggle .opened svg{rotate:0deg}
-.toggle:after{content:"";position:absolute;inset:-5px;min-width:22px;min-height:22px}
-.burger{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;width:10px;height:4px;--stroke:.72}
-.burger:before,.burger:after,.burger>b{content:"";background:currentColor;display:block;width:100%;height:1px;transform:scaleY(var(--stroke))}
-.triple{height:6px;--stroke:.55}
-.bars-toggle .burger{position:relative;--offset:1.5px}
-.bars-toggle .burger:before,.bars-toggle .burger:after{position:absolute;top:50%;transition:rotate .28s var(--out),translate .23s var(--out)}
-.bars-toggle .burger:before{translate:0 calc(-50% - var(--offset))}
-.bars-toggle .burger:after{translate:0 calc(-50% + var(--offset))}
-.open .bars-toggle .burger:before{translate:0 -50%;rotate:45deg}
-.open .bars-toggle .burger:after{translate:0 -50%;rotate:-45deg}
-.row{display:flex;overflow:clip;align-items:center}
-.row button{transform:translateY(110%);transition:transform .3s var(--out),opacity .25s,color .25s}
-.open .row button{transform:none;transition-duration:.5s,.22s,.22s;transition-delay:calc(var(--wait, .14s) + var(--i)*var(--step, .045s)),0s,0s}
-.row button:is(:hover,:focus-visible){opacity:.56}
-.row:focus-within{overflow:visible}
-.photo-card{overflow:hidden;border-radius:5px;color:white}
-.photo-card img{transition:transform .65s var(--out)}
-.photo-card:hover img{transform:scale(1.05)}
-.photo-card span{position:absolute;left:7px;top:7px;color:white;text-shadow:0 1px 5px #1119}
-.photo-card i{position:absolute;bottom:7px;right:7px;border-radius:50%;background:white;width:21px;height:21px;color:#131313;display:grid;place-items:center}
-.socials{display:flex;gap:4px;align-items:center}
-.socials button{display:grid;place-items:center;height:21px;width:21px;border-radius:50%;background:#eeede9;color:#171726;font-size:9px}
-.camera{display:grid;place-items:center;border-radius:27%;width:8px;height:8px;border:1px solid}
-.camera:after{content:"";width:3px;height:3px;border-radius:50%;border:1px solid}
-output{position:absolute;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);background:#17171df0;box-shadow:0 3px 20px #0002;color:white;padding:9px 16px;border-radius:30px;font-size:12px;pointer-events:none;overflow-wrap:anywhere}
-.mobile{font-size:12px}
-.mobile .toggle:after{min-width:36px;min-height:36px}
-.mobile .burger{width:15px;height:7px;--stroke:1}
-.mobile .triple{height:11px}
-.mobile .bars-toggle .burger{--offset:3px}
-.mobile .toggle svg{width:16px;height:16px}
-.mobile .socials button{height:32px;width:32px;font-size:13px}
-.mobile .camera{width:13px;height:13px}
-@media(prefers-reduced-motion:reduce){.stage,.stage *,.stage *::before,.stage *::after{transition:none!important;animation:none!important}}
-.stage.still *{animation-play-state:paused!important}
-:host([data-reduced-motion=true]) .stage,:host([data-reduced-motion=true]) .stage *,:host([data-reduced-motion=true]) .stage *::before,:host([data-reduced-motion=true]) .stage *::after{transition:none!important;animation:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.nav-fit{position:absolute;left:50%;top:50%;width:660px;height:350px;margin-left:-330px;margin-top:-175px;transform-origin:center center}
+.stage{position:relative;width:660px;height:350px;overflow:hidden;isolation:isolate;border-radius:0;box-shadow:0 0 0 1px rgba(20,25,50,.05);--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.3,1.55,.45,1)}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid #6366f1;outline-offset:3px}
+a{color:inherit;text-decoration:none}
+.lbl-open{display:none}
+.open .lbl-open{display:inline}
+.open .lbl-closed{display:none}
 
-.stage{color:#191924}
-main{color:#fff;background:#101112}
-.machinery{position:absolute;inset:0 0 16%;overflow:hidden;background:linear-gradient(125deg,#445367,#101722 62%)}
-.machinery img{object-position:50% 58%;filter:brightness(.85)}
-header{left:9px;right:9px;top:9px;height:21px}
-header strong{position:absolute;left:50%;transform:translateX(-50%);font-size:15px;font-weight:550}
-.stage header button{width:21px;height:21px;display:grid;place-items:center;background:#fff;color:#13131b;border-radius:50%}
-.stage .toggle{right:10px;top:9px;color:white;--diameter:21px;--label-gap:9px;--disc:white;--accent:#ffa332}
-.toggle .opened,.toggle i{color:#18181f}
-.toggle .opened span{opacity:0;transition:opacity .15s}
-.open .toggle .opened span{opacity:1;transition-delay:.31s}
-.toggle:before{transition:scale .28s var(--out)}
-.open .toggle:before{background:white}
-.toggle .opened i{background:var(--accent);clip-path:circle(0%);transition:clip-path .36s var(--out)}
-.open .toggle .opened i{clip-path:circle(51%)}
-@media(hover:hover){.stage:not(.open) .toggle:hover:before{scale:1.1}}
-.toggle .opened svg{width:11px;height:11px}
-.dots{width:9px;height:3px;display:flex;justify-content:space-between}
-.mobile .dots{width:12px;height:4px}
-.mobile .toggle .opened svg{width:16px;height:16px}
-.dots span{height:100%;aspect-ratio:1;border-radius:50%;background:currentColor}
-h1{top:10.6%;left:10px;font-size:64px;letter-spacing:-.028em;line-height:1.03!important}
-.teasers{display:flex;gap:4px;position:absolute;right:4px;bottom:calc(16% + 4px);height:24%;width:40%}
-.teasers button{flex:1}
-.teasers i{display:none}
-main footer{bottom:0;left:3px;right:4px;height:16%;background:#eeede5;color:#171721;border-radius:7px 7px 0 0;align-items:flex-start;padding:9px;font-size:14px;line-height:1.1}
-main footer button{background:white;padding:7px 12px;border-radius:8px;font-size:7px}
-.shade{background:#534f4d}
-.open .shade{opacity:.68}
-.stamp{position:absolute;left:25%;top:50%;translate:-50% -50%;background:#f3f2e8;color:#544f4a;opacity:0;font-size:67px;line-height:1.2;letter-spacing:-.06em;padding:32px 6px 3px;border-radius:5px;transform:scale(.8);transition:.32s var(--out);z-index:2;mix-blend-mode:screen}
-.stamp:before{content:"";position:absolute;top:8px;left:16px;width:23px;height:23px;border-radius:50%;background:#17171c;box-shadow:37px 0 #17171c}
-.open .stamp{opacity:.95;transform:none;transition-delay:.18s}
-nav{inset:3px 4px 4px;pointer-events:none}
-.primary,.secondary{position:absolute;top:0;bottom:0;width:calc(50% - 2px);background:#fdfdfd;border-radius:8px;overflow:hidden;clip-path:inset(7px 7px calc(100% - 26px) calc(100% - 26px) round 10px);transition:clip-path .4s cubic-bezier(.43,.09,.2,1);pointer-events:auto}
-.primary{right:0;padding:7px 10px}
-.open .primary,.sub .secondary{clip-path:inset(0 round 8px)}
-.links{width:64%;font-size:15px;--wait:.21s}
-.links button{width:100%;border-radius:14px;padding:0 5px}
-.links .row{margin-left:-5px}
-.links button:hover,.sub .links .row:first-child button{background:#eeede7;opacity:1}
-.subline{position:absolute;left:10px;right:10px;bottom:35%;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:start}
-.socials{justify-self:end}
-.primary>.photo-card{position:absolute;left:4px;bottom:4px;width:calc(100% - 8px);height:32%;font-size:11px}
-.primary>.photo-card,.subline{opacity:0;transform:translateY(12px);transition:.35s var(--out)}
-.open .subline,.open .primary>.photo-card{opacity:1;transform:none;transition-delay:.46s}
-.open .primary>.photo-card{transition-delay:.64s}
-.secondary{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:4px;padding:4px;font-size:11px;clip-path:inset(0 0 100% 100% round 7px)}
-.secondary>:not(.back){opacity:0;translate:0 15px;transition:.4s var(--out)}
-.sub .secondary>:not(.back){opacity:1;translate:0 0;transition-delay:.18s}
-.sub .secondary .collections{transition-delay:.25s}
-.sub .secondary .photo-card:last-child{transition-delay:.32s}
-.collections{display:grid;grid-template-columns:1fr 1fr;align-items:start;background:#ffa233;border-radius:6px;padding:7px}
-.collections .minor{font-size:7px;line-height:1.85}
-.back{display:none}
-.mobile h1{font-size:49px;top:15%}
-.mobile .teasers{left:5px;width:auto;height:20%}
-.mobile .teasers button{min-width:0}
-.mobile footer{font-size:17px}
-.mobile footer button{font-size:11px}
-.mobile .primary,.mobile .secondary{width:100%}
-.mobile .links{font-size:25px;line-height:1.65}
-.mobile .secondary{z-index:6;font-size:17px}
-.mobile .collections .minor{font-size:12px}
-.mobile .toggle,.mobile header{top:15px}
-.mobile header{height:32px}
-.mobile .toggle{--diameter:32px}
-.mobile:not(.open) .primary{clip-path:inset(13px 7px calc(100% - 43px) calc(100% - 37px) round 15px)}
-.mobile header button,.mobile .back{height:32px;width:32px}
-.mobile .back{display:grid;place-items:center;position:absolute;right:7px;top:12px;z-index:7;background:white;border-radius:50%}
-.mobile.sub .toggle{visibility:hidden}
-.mobile .primary{padding-top:9px}
-.primary .links button:focus-visible{outline-offset:-2px}
-.mobile .primary>.photo-card{font-size:17px}
+
+.stage{background:#fff;color:#181a26}
+.main{position:absolute;inset:0;padding:74px 34px 24px}
+.kicker{font-size:11px;letter-spacing:.18em;color:#5b4bff;font-weight:700;margin-bottom:10px}
+h1{font-size:40px;line-height:1.06;letter-spacing:-.04em;margin:0 0 14px;max-width:390px}
+.sub{font-size:13px;color:#666c80;max-width:300px;line-height:1.6}
+.header{position:absolute;left:26px;right:26px;top:22px;z-index:20;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:800;font-size:14px;letter-spacing:.06em}
+.toggle{width:42px;height:42px;border-radius:50%;background:#181a26;color:#fff;display:grid;place-items:center;font-size:16px;transition:transform .5s var(--spring),background .3s;box-shadow:0 8px 20px rgba(24,26,38,.2)}
+.open .toggle{background:#fff;color:#181a26;transform:rotate(90deg)}
+.shade{position:absolute;inset:0;background:rgba(14,16,28,.35);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .45s;z-index:10}
+.open .shade{opacity:1;pointer-events:auto}
+.nav-panel{position:absolute;top:0;right:0;bottom:0;width:390px;background:#181a26;color:#fff;border-radius:0 0 0 34px;padding:86px 36px 28px;clip-path:inset(0 0 100% 0 round 0 0 34px 34px);transition:clip-path .58s var(--ease);z-index:15;display:flex;flex-direction:column}
+.open .nav-panel{clip-path:inset(0 0 0 0 round 0 0 34px 34px)}
+.links a{display:block;font-size:32px;font-weight:700;letter-spacing:-.03em;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.09);transform:translateY(26px);opacity:0;transition:transform .45s var(--ease),opacity .35s,color .2s}
+.links a:hover{color:#a99bff}
+.links a:nth-child(2){transition-delay:.05s}.links a:nth-child(3){transition-delay:.1s}.links a:nth-child(4){transition-delay:.15s}
+.open .links a{transform:none;opacity:1}
+.meta{margin-top:auto;display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.55)}
+.orb{position:absolute;left:26px;top:80px;width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,#ff7a59,#5b4bff);z-index:12;opacity:0;transform:scale(.2);transition:transform .55s var(--spring),opacity .3s;box-shadow:0 20px 50px rgba(91,75,255,.35)}
+.open .orb{opacity:1;transform:scale(1)}
+.orb span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:#fff;font-size:22px;letter-spacing:-.05em}
 
 </style>
 </head>
 <body>
-<div class="nav-shell"><div class="stage">
-    <main>
-      <div class="machinery"><img data-media="top" src="../nav/top.webp" alt="" draggable="false"></div>
-      <header><button class="" data-action="Search" aria-label="Search"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4.2-4.2"/></svg></button><strong>modubox</strong></header>
-      <h1>Material<br>Matters.</h1>
-      <div class="teasers"><button class="photo-card" data-action="About Modubox" aria-label="About Modubox"><img data-media="hand" src="../nav/look0.webp" alt="" draggable="false"><span data-copy>About Modubox</span><i><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></i></button><button class="photo-card" data-action="Our Tanneries" aria-label="Our Tanneries"><img data-media="factory" src="../nav/look1.webp" alt="" draggable="false"><span data-copy>Our Tanneries</span><i><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></i></button></div>
-      <footer>From raw hide<br>to fine leather.<button class="" data-action="Our Leathers" aria-label="Our Leathers"><span data-copy>Our Leathers</span></button></footer>
-    </main>
-    <div class="shade"></div><div class="stamp">pa</div>
-    <button class="toggle round-toggle" aria-controls="drawer" aria-expanded="false" aria-label="Open menu"><span class="closed">Menu<i><b class="dots"><span></span><span></span></b></i></span><span class="opened"><span>Close</span><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></i></span></button>
-    <nav id="drawer">
-      <div class="primary">
-        <div class="links"><div class="row" style="--i:0"><button class="" data-action="Leathers" aria-label="Leathers"><span data-copy>Leathers</span></button></div><div class="row" style="--i:1"><button class="" data-action="Company" aria-label="Company"><span data-copy>Company</span></button></div><div class="row" style="--i:2"><button class="" data-action="Sustainability" aria-label="Sustainability"><span data-copy>Sustainability</span></button></div><div class="row" style="--i:3"><button class="" data-action="Highlights" aria-label="Highlights"><span data-copy>Highlights</span></button></div></div>
-        <div class="subline"><div class="minor"><div class="row" style="--i:0"><button class="" data-action="Education" aria-label="Education"><span data-copy>Education</span></button></div><div class="row" style="--i:1"><button class="" data-action="Resources" aria-label="Resources"><span data-copy>Resources</span></button></div></div><button class="" data-action="Locations" aria-label="Locations"><span data-copy>Locations</span></button><div class="socials"><button class="" data-action="LinkedIn" aria-label="LinkedIn"><b>in</b></button><button class="" data-action="Instagram" aria-label="Instagram"><i class="camera"></i></button></div></div>
-        <button class="photo-card" data-action="Contact" aria-label="Contact"><img data-media="contact" src="../nav/contact.webp" alt="" draggable="false"><span data-copy>Contact</span><i><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></i></button>
-      </div>
-      <div class="secondary" id="collections" inert>
-        <button class="back" aria-label="Back to menu"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
-        <button class="photo-card" data-action="Leathers" aria-label="Leathers"><img data-media="leathers" src="../nav/leathers.webp" alt="" draggable="false"><span data-copy>Leathers</span><i><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></i></button>
-        <div class="collections"><button class="" data-action="Collections" aria-label="Collections"><span data-copy>Collections</span></button><div class="minor"><div class="row" style="--i:0"><button class="" data-action="Spring-Summer 27 Collection" aria-label="Spring-Summer 27 Collection"><span data-copy>Spring-Summer 27 Collection</span></button></div><div class="row" style="--i:1"><button class="" data-action="Fall-Winter 26 Collection" aria-label="Fall-Winter 26 Collection"><span data-copy>Fall-Winter 26 Collection</span></button></div></div></div>
-        <button class="photo-card" data-action="Emboss & Perforation" aria-label="Emboss & Perforation"><img data-media="shoes" src="../nav/shoes.webp" alt="" draggable="false"><span data-copy>Emboss & Perforation</span><i><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></i></button>
-      </div>
-    </nav></div></div>
+<div class="nav-fit"><div class="stage" id="stage"><svg viewBox="0 0 660 350" width="660" height="350" style="position:absolute;inset:0" preserveAspectRatio="xMidYMid slice">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6efe6"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+      <linearGradient id="m1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#5b3df5"/></linearGradient></defs>
+      <rect width="660" height="350" fill="url(#sky)"/>
+      <circle cx="480" cy="105" r="62" fill="#ff7a59" opacity=".9"/>
+      <path d="M0 350V235L120 145l90 70 120-120 110 105 95-62 125 92v120Z" fill="#5b3df5" opacity=".18"/>
+      <path d="M0 350V275l145-95 130 82 145-105 240 128v65Z" fill="url(#m1)" opacity=".85"/>
+    </svg><div class="main"><div class="kicker">MODUBOX COLLECTION</div><h1>Design in motion, built to feel alive.</h1><p class="sub">点右上角的深色圆钮，右侧面板展开，左侧色球放大浮现。</p></div><div class="orb"><span>N</span></div><div class="shade"></div><header class="header"><div class="brand">NOVA STUDIO</div><button class="toggle" aria-expanded="false" aria-label="开关菜单"><span class="lbl-closed">☰</span><span class="lbl-open">✕</span></button></header><nav class="nav-panel"><div class="links"><a href="#work">作品 Works</a><a href="#studio">团队 Studio</a><a href="#play">实验 Lab</a><a href="#contact">联系 Contact</a></div><div class="meta"><span>SHANGHAI · TOKYO</span><span>2026</span></div></nav></div></div>
 <script>
 (function(){
-  const stage = document.querySelector('.stage');
-  const shell = document.querySelector('.nav-shell');
+  var stage = document.querySelector('.stage');
+  var fitBox = document.querySelector('.nav-fit');
+  var toggles = Array.from(stage.querySelectorAll('.toggle'));
   function fit(){
-    const w = shell.clientWidth, h = shell.clientHeight;
-    if (!w || !h) return;
-    const narrow = w / h < 1.12 || (w < 560 && h >= 400);
-    const zoom = narrow ? Math.min(w / 375, h / 553) : Math.min(w / 660, h / 350);
-    stage.classList.toggle('mobile', narrow);
-    stage.style.width = (w / zoom) + 'px';
-    stage.style.height = (h / zoom) + 'px';
-    stage.style.transform = 'scale(' + zoom + ')';
+    var s = Math.min(window.innerWidth / 660, window.innerHeight / 350);
+    fitBox.style.transform = 'scale(' + s + ')';
   }
-  new ResizeObserver(fit).observe(shell); fit();
-  const toggle = stage.querySelector('.toggle');
-  let open = false;
   function setOpen(v){
-    open = !!v;
-    stage.classList.toggle('open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    if (!open) stage.removeAttribute('data-hover');
+    var on = !!v;
+    stage.classList.toggle('open', on);
+    toggles.forEach(function(t){ t.setAttribute('aria-expanded', String(on)); });
   }
-  window.__navSetOpen = setOpen;
-  stage.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (btn === toggle) { e.stopPropagation(); setOpen(!open); return; }
-    if (btn && btn.dataset.action) { setOpen(false); return; }
-    if (open && !e.target.closest('nav')) setOpen(false);
+  function isOpen(){ return stage.classList.contains('open'); }
+  stage.addEventListener('click', function(e){
+    var t = e.target.closest('.toggle');
+    if (t) { e.stopPropagation(); setOpen(!isOpen()); return; }
+    if (e.target.closest('[data-close]') || e.target.closest('.backdrop')) { setOpen(false); return; }
+    if (e.target.closest('nav a, .drawer a, .links a, .top-links a, .grid a, .chips a, .pill-list a')) { setOpen(false); return; }
+    if (isOpen() && (e.target.closest('.page') || e.target.closest('.hero'))) { setOpen(false); }
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { setOpen(false); toggle.focus({ preventScroll: true }); } });
-  // 悬停切换（斜切导航的影像、回弹导航的故事图）
-  stage.querySelectorAll('.links button').forEach((btn, i) => {
-    btn.addEventListener('pointerenter', () => { stage.dataset.hover = String(i); });
-    btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) stage.dataset.hover = String(i); });
-  });
-  const nav = stage.querySelector('nav');
-  if (nav) nav.addEventListener('pointerleave', () => { stage.removeAttribute('data-hover'); });
-  // 视频：进入视口再播放
-  const video = stage.querySelector('video');
-  if (video) {
-    video.muted = true;
-    const play = () => { video.classList.add('playing'); video.play().catch(() => {}); };
-    if (video.readyState >= 2) play(); else video.addEventListener('loadeddata', play, { once: true });
-    new IntersectionObserver(([en]) => { if (en.isIntersecting) video.play().catch(() => {}); else video.pause(); }).observe(stage);
-  }
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { if (isOpen()) setOpen(false); else if (window.parent !== window) window.parent.postMessage('modubox-escape', '*'); } });
+  if (new URLSearchParams(location.search).get('open') === '1') setTimeout(function(){ setOpen(true); }, 80);
+  window.addEventListener('resize', fit);
+  window.__navSetOpen = function(v){ setOpen(v); };
+  fit();
 })();
 </script>
 </body>

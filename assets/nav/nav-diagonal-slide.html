@@ -2,186 +2,69 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>斜切导航</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>斜切导航 · ModuBox 导航</title>
 <style>
-html,body{margin:0;height:100%;background:transparent}
-body{display:grid;place-items:center;overflow:hidden}
-.nav-shell{position:relative;width:100%;height:100%;}
-.stage{position:absolute;left:0;top:0;width:660px;height:350px;transform-origin:top left}
-.motion-body{height:var(--motion-height);overflow:clip}
-.stage{position:relative;overflow:clip;isolation:isolate;transform-origin:top left;background:#fff;color:#141414;font:400 7px/1.3 NavGeist,Arial,sans-serif;letter-spacing:-.025em;text-align:left;--out:cubic-bezier(.21,.83,.23,1);--smooth:cubic-bezier(.72,0,.16,1);--snap:cubic-bezier(.18,.95,.25,1.08)}
-.stage *{box-sizing:border-box}
-:where(button,input){font:inherit;color:inherit;letter-spacing:inherit;text-align:inherit;background:none;cursor:pointer;border:0;padding:0;margin:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.stage button:focus-visible,.stage input:focus-visible{outline:2px solid #258bff;outline-offset:1px;box-shadow:0 0 0 4px #fff;z-index:20}
-button{position:relative}
-.stage button:active{opacity:.8}
-img,video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.stage svg{vertical-align:middle;flex:none}
-:where(h1,p){margin:0;font-weight:inherit;position:absolute;letter-spacing:-.052em;line-height:1}
-main,.shade,nav,header,footer{position:absolute}
-main,.shade{inset:0}
-main{overflow:clip;isolation:isolate}
-main>img{position:absolute;inset:0}
-header,footer{display:flex;align-items:center;justify-content:space-between}
-nav{z-index:3;inset:0}
-header{z-index:4}
-.shade{background:#07070d;opacity:0;transition:opacity .42s;pointer-events:none;z-index:2}
-.open .shade{opacity:.55;pointer-events:auto}
-/* Let the wider label size the control. Both states share one icon position. */
-.stage .toggle{position:absolute;z-index:6;white-space:nowrap;display:grid}
-.toggle>span{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:5px;transition:opacity .2s}
-.toggle i{font-style:normal;flex:none}
-.toggle .opened,.open .toggle .closed{opacity:0}
-.open .toggle .opened{opacity:1}
-.round-toggle>span{justify-content:flex-end;gap:var(--label-gap)}
-.round-toggle>span>i,.round-toggle:before{width:var(--diameter);height:var(--diameter);border-radius:50%;display:grid;place-items:center}
-.round-toggle:before{content:"";grid-area:1/1;place-self:center end;z-index:-1;background:var(--disc);transition:background-color .32s}
-.open .round-toggle:before{background:var(--accent)}
-.round-toggle .opened svg{rotate:-90deg;transition:rotate .5s var(--out)}
-.open .round-toggle .opened svg{rotate:0deg}
-.toggle:after{content:"";position:absolute;inset:-5px;min-width:22px;min-height:22px}
-.burger{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;width:10px;height:4px;--stroke:.72}
-.burger:before,.burger:after,.burger>b{content:"";background:currentColor;display:block;width:100%;height:1px;transform:scaleY(var(--stroke))}
-.triple{height:6px;--stroke:.55}
-.bars-toggle .burger{position:relative;--offset:1.5px}
-.bars-toggle .burger:before,.bars-toggle .burger:after{position:absolute;top:50%;transition:rotate .28s var(--out),translate .23s var(--out)}
-.bars-toggle .burger:before{translate:0 calc(-50% - var(--offset))}
-.bars-toggle .burger:after{translate:0 calc(-50% + var(--offset))}
-.open .bars-toggle .burger:before{translate:0 -50%;rotate:45deg}
-.open .bars-toggle .burger:after{translate:0 -50%;rotate:-45deg}
-.row{display:flex;overflow:clip;align-items:center}
-.row button{transform:translateY(110%);transition:transform .3s var(--out),opacity .25s,color .25s}
-.open .row button{transform:none;transition-duration:.5s,.22s,.22s;transition-delay:calc(var(--wait, .14s) + var(--i)*var(--step, .045s)),0s,0s}
-.row button:is(:hover,:focus-visible){opacity:.56}
-.row:focus-within{overflow:visible}
-.photo-card{overflow:hidden;border-radius:5px;color:white}
-.photo-card img{transition:transform .65s var(--out)}
-.photo-card:hover img{transform:scale(1.05)}
-.photo-card span{position:absolute;left:7px;top:7px;color:white;text-shadow:0 1px 5px #1119}
-.photo-card i{position:absolute;bottom:7px;right:7px;border-radius:50%;background:white;width:21px;height:21px;color:#131313;display:grid;place-items:center}
-.socials{display:flex;gap:4px;align-items:center}
-.socials button{display:grid;place-items:center;height:21px;width:21px;border-radius:50%;background:#eeede9;color:#171726;font-size:9px}
-.camera{display:grid;place-items:center;border-radius:27%;width:8px;height:8px;border:1px solid}
-.camera:after{content:"";width:3px;height:3px;border-radius:50%;border:1px solid}
-output{position:absolute;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);background:#17171df0;box-shadow:0 3px 20px #0002;color:white;padding:9px 16px;border-radius:30px;font-size:12px;pointer-events:none;overflow-wrap:anywhere}
-.mobile{font-size:12px}
-.mobile .toggle:after{min-width:36px;min-height:36px}
-.mobile .burger{width:15px;height:7px;--stroke:1}
-.mobile .triple{height:11px}
-.mobile .bars-toggle .burger{--offset:3px}
-.mobile .toggle svg{width:16px;height:16px}
-.mobile .socials button{height:32px;width:32px;font-size:13px}
-.mobile .camera{width:13px;height:13px}
-@media(prefers-reduced-motion:reduce){.stage,.stage *,.stage *::before,.stage *::after{transition:none!important;animation:none!important}}
-.stage.still *{animation-play-state:paused!important}
-:host([data-reduced-motion=true]) .stage,:host([data-reduced-motion=true]) .stage *,:host([data-reduced-motion=true]) .stage *::before,:host([data-reduced-motion=true]) .stage *::after{transition:none!important;animation:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.nav-fit{position:absolute;left:50%;top:50%;width:660px;height:350px;margin-left:-330px;margin-top:-175px;transform-origin:center center}
+.stage{position:relative;width:660px;height:350px;overflow:hidden;isolation:isolate;border-radius:0;box-shadow:0 0 0 1px rgba(20,25,50,.05);--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.3,1.55,.45,1)}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid #6366f1;outline-offset:3px}
+a{color:inherit;text-decoration:none}
+.lbl-open{display:none}
+.open .lbl-open{display:inline}
+.open .lbl-closed{display:none}
 
-.stage{color:white;background:#0d0e10}
-main>img{object-position:center 25%;filter:brightness(.88)}
-main>svg{position:absolute;top:22px;left:22px}
-main h1{left:43px;top:10%;font-size:112px;font-weight:400;line-height:.96;letter-spacing:-.064em}
-.toggle{top:19px;right:18px;font-size:7px;padding:3px;text-shadow:0 1px 3px #171718}
-.toggle>span{justify-content:flex-end;gap:5px}
-.toggle .burger{width:8.25px;margin-inline:1.875px;rotate:90deg}
-.toggle .opened svg{stroke-width:1.35;rotate:-45deg;transition:rotate .33s var(--out)}
-.open .toggle .opened svg{rotate:0deg;transition-delay:.43s}
-.open .toggle .closed{transition-delay:.15s}
-.open .toggle .opened{transition-delay:.38s}
-.triple>b,.triple:before,.triple:after{transition:scale .19s var(--out);transform-origin:left}
-.open .triple>b,.open .triple:before,.open .triple:after{scale:0 1}
-.open .triple>b{transition-delay:.07s}
-.open .triple:after{transition-delay:.14s}
-.mobile .toggle .burger{width:15px;margin-inline:.5px}
-main{transition:transform .84s var(--out)}
-.open main{transform:translateY(7%) scale(1.06)}
-nav{inset:-12% -7% 0 -7%;height:116%;background:#0d0e10;clip-path:polygon(0 0,100% 0,100% 10%,0 3%);transition:clip-path .8s cubic-bezier(.27,.7,.25,1);color:#efedef}
-.open nav{clip-path:polygon(0 0,100% 0,100% 104%,0 97%)}
-nav strong{position:absolute;left:9%;top:14%;font-size:13px;letter-spacing:-.045em;font-weight:500}
-nav em{font:italic 15px Georgia,serif}
-.reel{position:absolute;top:32.6%;left:23.2%;width:18.7%;height:42%;overflow:hidden;transform:translateY(-130%) rotate(-6deg) scale(1.3);transition:transform .94s cubic-bezier(.3,.65,.19,1)}
-.open .reel{transform:none}
-.reel img{position:absolute;inset:0;transition:opacity .52s,scale .85s var(--out)}
-.reel img:not(:first-child){opacity:0;scale:1.08}
-[data-hover="1"] .reel img:nth-child(2),[data-hover="2"] .reel img:last-child,[data-hover="3"] .reel img:last-child{opacity:1;scale:1}
-[data-hover="1"] .reel img:last-child{animation:award .44s .66s forwards}
-@keyframes award{to{opacity:1;scale:1}}
-.links,.minor{position:absolute;left:57.2%}
-.links{top:35.5%;font-size:24px;letter-spacing:-.05em;line-height:1.22;--wait:.52s;--step:.083s}
-.links button:after{content:"";position:absolute;bottom:1px;left:0;right:0;height:1px;background:currentColor;transform-origin:left;transform:scaleX(0);transition:transform .32s var(--out)}
-.links button:is(:hover,:focus-visible){opacity:1}
-.links button:is(:hover,:focus-visible):after{transform:none}
-.minor{top:62.4%;font-size:7.5px;color:#aaa;line-height:1.45;--wait:.89s}
-nav footer{bottom:9%;left:9.5%;right:9.5%;color:#bbb;font-size:7.5px}
-nav footer button:last-child{text-decoration:underline;text-underline-offset:2px}
-.mobile main h1{font-size:63px;left:15px;top:29%;text-shadow:0 1px 10px #0004}
-.mobile .toggle{font-size:12px}
-.mobile .reel{left:10%;width:32%;height:31%;top:36%}
-.mobile .links,.mobile .minor{left:49%}
-.mobile .links{font-size:32px;line-height:1.32;top:33%}
-.mobile .minor{top:auto;bottom:19%;font-size:12px;line-height:1.8}
-.mobile nav footer{font-size:11px}
+
+.stage{background:#181b29;color:#fff}
+.hero{position:absolute;inset:0;padding:90px 36px 20px;background:linear-gradient(120deg,#181b29,#232842)}
+.hero h1{font-size:38px;line-height:1.08;margin:0 0 12px;letter-spacing:-.03em}
+.hero p{font-size:13px;color:#9aa3c0}
+.accent-bar{position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(#f59e0b,#ef4444);z-index:2}
+.panel{position:absolute;left:-60px;top:-40px;bottom:-40px;width:440px;background:linear-gradient(135deg,#f59e0b,#ef4444);transform:skewX(-12deg) translateX(-125%);transition:transform .62s var(--ease);z-index:10;box-shadow:30px 0 60px rgba(0,0,0,.35)}
+.open .panel{transform:skewX(-12deg) translateX(0)}
+.panel-in{transform:skewX(12deg);margin-left:92px;padding-top:96px;width:300px}
+.panel-in a{display:block;color:#181b29;font-size:34px;font-weight:900;letter-spacing:-.03em;padding:6px 0;transition:transform .25s,letter-spacing .3s}
+.panel-in a:hover{transform:translateX(12px);letter-spacing:0}
+.panel-in .tag{font-size:11px;font-weight:800;letter-spacing:.18em;color:#7c2d12;margin-bottom:14px}
+.header{position:absolute;left:30px;right:30px;top:22px;z-index:25;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;letter-spacing:.12em;font-size:14px;color:#fff}
+.open .brand{color:#181b29}
+.toggle{width:42px;height:42px;border-radius:12px;background:#f59e0b;color:#181b29;font-weight:900;font-size:16px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 
 </style>
 </head>
 <body>
-<div class="nav-shell"><div class="stage">
-    <main><img data-media="venice" src="../nav/venice.webp" alt="" draggable="false"><h1>Digital<br>Design<br>Atelier</h1><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 12a9 3 0 1 0 18 0 9 3 0 1 0-18 0"/></svg></main>
-    <button class="toggle " aria-controls="drawer" aria-expanded="false" aria-label="Open menu"><span class="closed">Menu<i class="burger triple"><b></b></i></span><span class="opened">Close<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></span></button>
-    <nav id="drawer">
-      <strong>via <em>modu</em></strong>
-      <div class="reel"><img data-media="work" src="../nav/work.webp" alt="" draggable="false"><img data-media="studio" src="../nav/studio.webp" alt="" draggable="false"><img data-media="award" src="../nav/award.webp" alt="" draggable="false"></div>
-      <div class="links"><div class="row" style="--i:0"><button class="" data-action="Work" aria-label="Work"><span data-copy>Work</span></button></div><div class="row" style="--i:1"><button class="" data-action="Studio" aria-label="Studio"><span data-copy>Studio</span></button></div><div class="row" style="--i:2"><button class="" data-action="News" aria-label="News"><span data-copy>News</span></button></div><div class="row" style="--i:3"><button class="" data-action="Contact" aria-label="Contact"><span data-copy>Contact</span></button></div></div>
-      <div class="minor"><div class="row" style="--i:0"><button class="" data-action="Behance" aria-label="Behance"><span data-copy>Behance</span></button></div><div class="row" style="--i:1"><button class="" data-action="Dribbble" aria-label="Dribbble"><span data-copy>Dribbble</span></button></div><div class="row" style="--i:2"><button class="" data-action="LinkedIn" aria-label="LinkedIn"><span data-copy>LinkedIn</span></button></div><div class="row" style="--i:3"><button class="" data-action="Instagram" aria-label="Instagram"><span data-copy>Instagram</span></button></div></div>
-      <footer><button class="" data-action="Play Reel" aria-label="Play Reel"><span data-copy>Play Reel</span></button><button class="" data-action="Our Story" aria-label="Our Story"><span data-copy>Our Story</span></button><button class="" data-action="Now Hiring!" aria-label="Now Hiring!"><span data-copy>Now Hiring!</span></button></footer>
-    </nav></div></div>
+<div class="nav-fit"><div class="stage" id="stage"><div class="hero"><div style="font-size:11px;color:#f59e0b;font-weight:800;letter-spacing:.2em;margin-bottom:10px">DIAGONAL MOTION</div><h1>Cut at an angle.<br>Move with force.</h1><p>右上角橙色按钮：斜切色块从左侧切入，内部文字反向扶正。</p></div><div class="accent-bar"></div><header class="header"><div class="brand">VECTOR</div><button class="toggle" aria-expanded="false"><span class="lbl-closed">✦</span><span class="lbl-open">✕</span></button></header><nav class="panel"><div class="panel-in"><div class="tag">MENU / 2026</div><a href="#">首页 Home</a><a href="#">系列 Works</a><a href="#">过程 Process</a><a href="#">联系 Talk</a></div></nav></div></div>
 <script>
 (function(){
-  const stage = document.querySelector('.stage');
-  const shell = document.querySelector('.nav-shell');
+  var stage = document.querySelector('.stage');
+  var fitBox = document.querySelector('.nav-fit');
+  var toggles = Array.from(stage.querySelectorAll('.toggle'));
   function fit(){
-    const w = shell.clientWidth, h = shell.clientHeight;
-    if (!w || !h) return;
-    const narrow = w / h < 1.12 || (w < 560 && h >= 400);
-    const zoom = narrow ? Math.min(w / 375, h / 553) : Math.min(w / 660, h / 350);
-    stage.classList.toggle('mobile', narrow);
-    stage.style.width = (w / zoom) + 'px';
-    stage.style.height = (h / zoom) + 'px';
-    stage.style.transform = 'scale(' + zoom + ')';
+    var s = Math.min(window.innerWidth / 660, window.innerHeight / 350);
+    fitBox.style.transform = 'scale(' + s + ')';
   }
-  new ResizeObserver(fit).observe(shell); fit();
-  const toggle = stage.querySelector('.toggle');
-  let open = false;
   function setOpen(v){
-    open = !!v;
-    stage.classList.toggle('open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    if (!open) stage.removeAttribute('data-hover');
+    var on = !!v;
+    stage.classList.toggle('open', on);
+    toggles.forEach(function(t){ t.setAttribute('aria-expanded', String(on)); });
   }
-  window.__navSetOpen = setOpen;
-  stage.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (btn === toggle) { e.stopPropagation(); setOpen(!open); return; }
-    if (btn && btn.dataset.action) { setOpen(false); return; }
-    if (open && !e.target.closest('nav')) setOpen(false);
+  function isOpen(){ return stage.classList.contains('open'); }
+  stage.addEventListener('click', function(e){
+    var t = e.target.closest('.toggle');
+    if (t) { e.stopPropagation(); setOpen(!isOpen()); return; }
+    if (e.target.closest('[data-close]') || e.target.closest('.backdrop')) { setOpen(false); return; }
+    if (e.target.closest('nav a, .drawer a, .links a, .top-links a, .grid a, .chips a, .pill-list a')) { setOpen(false); return; }
+    if (isOpen() && (e.target.closest('.page') || e.target.closest('.hero'))) { setOpen(false); }
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { setOpen(false); toggle.focus({ preventScroll: true }); } });
-  // 悬停切换（斜切导航的影像、回弹导航的故事图）
-  stage.querySelectorAll('.links button').forEach((btn, i) => {
-    btn.addEventListener('pointerenter', () => { stage.dataset.hover = String(i); });
-    btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) stage.dataset.hover = String(i); });
-  });
-  const nav = stage.querySelector('nav');
-  if (nav) nav.addEventListener('pointerleave', () => { stage.removeAttribute('data-hover'); });
-  // 视频：进入视口再播放
-  const video = stage.querySelector('video');
-  if (video) {
-    video.muted = true;
-    const play = () => { video.classList.add('playing'); video.play().catch(() => {}); };
-    if (video.readyState >= 2) play(); else video.addEventListener('loadeddata', play, { once: true });
-    new IntersectionObserver(([en]) => { if (en.isIntersecting) video.play().catch(() => {}); else video.pause(); }).observe(stage);
-  }
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { if (isOpen()) setOpen(false); else if (window.parent !== window) window.parent.postMessage('modubox-escape', '*'); } });
+  if (new URLSearchParams(location.search).get('open') === '1') setTimeout(function(){ setOpen(true); }, 80);
+  window.addEventListener('resize', fit);
+  window.__navSetOpen = function(v){ setOpen(v); };
+  fit();
 })();
 </script>
 </body>

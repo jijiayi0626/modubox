@@ -2,194 +2,72 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>回弹导航条</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回弹导航条 · ModuBox 导航</title>
 <style>
-html,body{margin:0;height:100%;background:transparent}
-body{display:grid;place-items:center;overflow:hidden}
-.nav-shell{position:relative;width:100%;height:100%;}
-.stage{position:absolute;left:0;top:0;width:660px;height:350px;transform-origin:top left}
-.motion-body{height:var(--motion-height);overflow:clip}
-.stage{position:relative;overflow:clip;isolation:isolate;transform-origin:top left;background:#fff;color:#141414;font:400 7px/1.3 NavGeist,Arial,sans-serif;letter-spacing:-.025em;text-align:left;--out:cubic-bezier(.21,.83,.23,1);--smooth:cubic-bezier(.72,0,.16,1);--snap:cubic-bezier(.18,.95,.25,1.08)}
-.stage *{box-sizing:border-box}
-:where(button,input){font:inherit;color:inherit;letter-spacing:inherit;text-align:inherit;background:none;cursor:pointer;border:0;padding:0;margin:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.stage button:focus-visible,.stage input:focus-visible{outline:2px solid #258bff;outline-offset:1px;box-shadow:0 0 0 4px #fff;z-index:20}
-button{position:relative}
-.stage button:active{opacity:.8}
-img,video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.stage svg{vertical-align:middle;flex:none}
-:where(h1,p){margin:0;font-weight:inherit;position:absolute;letter-spacing:-.052em;line-height:1}
-main,.shade,nav,header,footer{position:absolute}
-main,.shade{inset:0}
-main{overflow:clip;isolation:isolate}
-main>img{position:absolute;inset:0}
-header,footer{display:flex;align-items:center;justify-content:space-between}
-nav{z-index:3;inset:0}
-header{z-index:4}
-.shade{background:#07070d;opacity:0;transition:opacity .42s;pointer-events:none;z-index:2}
-.open .shade{opacity:.55;pointer-events:auto}
-/* Let the wider label size the control. Both states share one icon position. */
-.stage .toggle{position:absolute;z-index:6;white-space:nowrap;display:grid}
-.toggle>span{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:5px;transition:opacity .2s}
-.toggle i{font-style:normal;flex:none}
-.toggle .opened,.open .toggle .closed{opacity:0}
-.open .toggle .opened{opacity:1}
-.round-toggle>span{justify-content:flex-end;gap:var(--label-gap)}
-.round-toggle>span>i,.round-toggle:before{width:var(--diameter);height:var(--diameter);border-radius:50%;display:grid;place-items:center}
-.round-toggle:before{content:"";grid-area:1/1;place-self:center end;z-index:-1;background:var(--disc);transition:background-color .32s}
-.open .round-toggle:before{background:var(--accent)}
-.round-toggle .opened svg{rotate:-90deg;transition:rotate .5s var(--out)}
-.open .round-toggle .opened svg{rotate:0deg}
-.toggle:after{content:"";position:absolute;inset:-5px;min-width:22px;min-height:22px}
-.burger{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;width:10px;height:4px;--stroke:.72}
-.burger:before,.burger:after,.burger>b{content:"";background:currentColor;display:block;width:100%;height:1px;transform:scaleY(var(--stroke))}
-.triple{height:6px;--stroke:.55}
-.bars-toggle .burger{position:relative;--offset:1.5px}
-.bars-toggle .burger:before,.bars-toggle .burger:after{position:absolute;top:50%;transition:rotate .28s var(--out),translate .23s var(--out)}
-.bars-toggle .burger:before{translate:0 calc(-50% - var(--offset))}
-.bars-toggle .burger:after{translate:0 calc(-50% + var(--offset))}
-.open .bars-toggle .burger:before{translate:0 -50%;rotate:45deg}
-.open .bars-toggle .burger:after{translate:0 -50%;rotate:-45deg}
-.row{display:flex;overflow:clip;align-items:center}
-.row button{transform:translateY(110%);transition:transform .3s var(--out),opacity .25s,color .25s}
-.open .row button{transform:none;transition-duration:.5s,.22s,.22s;transition-delay:calc(var(--wait, .14s) + var(--i)*var(--step, .045s)),0s,0s}
-.row button:is(:hover,:focus-visible){opacity:.56}
-.row:focus-within{overflow:visible}
-.photo-card{overflow:hidden;border-radius:5px;color:white}
-.photo-card img{transition:transform .65s var(--out)}
-.photo-card:hover img{transform:scale(1.05)}
-.photo-card span{position:absolute;left:7px;top:7px;color:white;text-shadow:0 1px 5px #1119}
-.photo-card i{position:absolute;bottom:7px;right:7px;border-radius:50%;background:white;width:21px;height:21px;color:#131313;display:grid;place-items:center}
-.socials{display:flex;gap:4px;align-items:center}
-.socials button{display:grid;place-items:center;height:21px;width:21px;border-radius:50%;background:#eeede9;color:#171726;font-size:9px}
-.camera{display:grid;place-items:center;border-radius:27%;width:8px;height:8px;border:1px solid}
-.camera:after{content:"";width:3px;height:3px;border-radius:50%;border:1px solid}
-output{position:absolute;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);background:#17171df0;box-shadow:0 3px 20px #0002;color:white;padding:9px 16px;border-radius:30px;font-size:12px;pointer-events:none;overflow-wrap:anywhere}
-.mobile{font-size:12px}
-.mobile .toggle:after{min-width:36px;min-height:36px}
-.mobile .burger{width:15px;height:7px;--stroke:1}
-.mobile .triple{height:11px}
-.mobile .bars-toggle .burger{--offset:3px}
-.mobile .toggle svg{width:16px;height:16px}
-.mobile .socials button{height:32px;width:32px;font-size:13px}
-.mobile .camera{width:13px;height:13px}
-@media(prefers-reduced-motion:reduce){.stage,.stage *,.stage *::before,.stage *::after{transition:none!important;animation:none!important}}
-.stage.still *{animation-play-state:paused!important}
-:host([data-reduced-motion=true]) .stage,:host([data-reduced-motion=true]) .stage *,:host([data-reduced-motion=true]) .stage *::before,:host([data-reduced-motion=true]) .stage *::after{transition:none!important;animation:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.nav-fit{position:absolute;left:50%;top:50%;width:660px;height:350px;margin-left:-330px;margin-top:-175px;transform-origin:center center}
+.stage{position:relative;width:660px;height:350px;overflow:hidden;isolation:isolate;border-radius:0;box-shadow:0 0 0 1px rgba(20,25,50,.05);--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.3,1.55,.45,1)}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid #6366f1;outline-offset:3px}
+a{color:inherit;text-decoration:none}
+.lbl-open{display:none}
+.open .lbl-open{display:inline}
+.open .lbl-closed{display:none}
 
-main{background:#fefdfb;text-align:center;padding-top:51px}
-main small{font-size:5.5px;display:block;line-height:1.2}
-h1{top:74px;width:100%;font-size:52px;font-weight:500;letter-spacing:-.055em}
-.film{position:absolute;inset:153px 8px -1px;border-radius:6px 6px 0 0;overflow:hidden;background:#cbb6a4}
-.film img,.film video{position:absolute;inset:0;object-position:50% 45%}
-.film video{opacity:0}
-.film video.playing{opacity:1}
-.apply{position:absolute;bottom:10px;left:50%;translate:-50% 0;background:#ffe441;border-radius:20px;padding:6px 10px;white-space:nowrap;font-size:6px}
-.apply span{margin-left:13px;color:#695421}
-.bar{position:absolute;z-index:4;left:50%;translate:-50% 0;top:8px;width:126px;height:24px;background:#fff;border-radius:4px;box-shadow:0 1px 5px #0000000b;transition:width .39s var(--snap),height .38s var(--snap);overflow:clip}
-.open .bar{width:330px;height:149px;transition-timing-function:linear(0,.04 5%,.48 21%,.83 35%,1.032 56%,.992 82%,1)}
-.bar header{inset:0 7px auto;height:24px}
-.bar strong{position:absolute;left:50%;translate:-50%;font-size:8px;font-weight:900;letter-spacing:.035em}
-.flower{height:10px;width:10px;background:radial-gradient(circle at center,white 30%,transparent 33%),radial-gradient(circle at 28% 28%,#111 27%,transparent 30%),radial-gradient(circle at 72% 28%,#111 27%,transparent 30%),radial-gradient(circle at 28% 72%,#111 27%,transparent 30%),radial-gradient(circle at 72% 72%,#111 27%,transparent 30%)}
-.toggle{right:-4px;width:18px;height:100%}
-.toggle .burger{width:8px;height:6px;--offset:2px}
-.toggle:before{content:"";position:absolute;inset:3px 0;border-radius:3px;background:#111;opacity:0;transition:opacity .24s}
-.toggle:hover:before{opacity:.04}
-nav{inset:32px auto auto 50%;translate:-50%;width:312px;height:108px;font-size:9px;opacity:0;transition:opacity .14s}
-.open nav{opacity:1;transition-delay:.09s}
-.links{line-height:1.7;--wait:.06s;--step:.02s;width:45%}
-.story{position:absolute;inset:0 0 auto auto;height:88px;width:50%;overflow:hidden;border-radius:2px}
-.story img{position:absolute;inset:0;transition:.45s}
-.story img+img{opacity:0}
-.open .story img+img{opacity:1;transition-delay:.48s}
-.stage[data-hover="1"] .story img+img,.story:hover img+img{opacity:0;transition-delay:0s}
-.story span{position:absolute;left:50%;top:50%;translate:-50% -50%;border-radius:16px;background:#403c3880;backdrop-filter:blur(5px);color:white;font-size:6px;padding:4px 6px}
-nav footer{bottom:0;width:100%;color:#555;font-size:5.5px}
-nav footer>span{position:absolute;left:50%}
-nav footer button:after{content:' •';color:#e6bd05}
-.mobile main small{margin-top:60px;font-size:10px}
-.mobile h1{font-size:38px;top:152px}
-.mobile .film{top:224px}
-.mobile .film video,.mobile .film img{object-position:50% 50%}
-.mobile .apply{font-size:11px;padding:11px 15px;bottom:22px}
-.mobile .bar{top:14px;width:186px;height:44px;border-radius:12px;box-shadow:0 1px 10px #0001}
-.mobile .bar header{height:44px;inset-inline:15px}
-.mobile .bar strong{font-size:13px}
-.mobile .toggle{width:30px}
-.mobile .toggle .burger{width:15px}
-.mobile.open .bar{width:345px;height:495px}
-.mobile nav{width:315px;top:55px;height:423px;font-size:22px}
-.mobile .links{width:100%;line-height:1.72}
-.mobile .story{top:202px;width:100%;height:177px}
-.mobile .story span{font-size:13px}
-.mobile nav footer{font-size:10px}
-.mobile nav footer>span{display:none}
+
+.stage{background:linear-gradient(135deg,#fff3ec,#ffe4ef 55%,#e8ecff);color:#1c1d2b}
+.hero{position:absolute;inset:0;padding:96px 34px 20px;text-align:left}
+.hero h1{font-size:38px;line-height:1.1;margin:0 0 12px;letter-spacing:-.04em;max-width:400px}
+.hero p{font-size:13px;color:#6a6478}
+.bar-wrap{position:absolute;left:50%;top:22px;transform:translateX(-50%);width:420px;z-index:15}
+.bar-head{position:relative;z-index:3;height:50px;border-radius:999px;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(40,30,70,.1);display:flex;align-items:center;justify-content:space-between;padding:0 20px;border:1px solid rgba(255,255,255,.95)}
+.brand{font-weight:800;font-size:14px;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+.brand i{width:11px;height:11px;border-radius:50%;background:#ff4d6d;display:inline-block}
+.toggle{display:flex;align-items:center;gap:7px;font-weight:600;font-size:12px;padding:6px 12px;border-radius:999px;background:#f1f2f8;transition:background .25s}
+.toggle:hover{background:#e6e9f5}
+.tray{position:relative;margin-top:-25px;padding:44px 20px 18px;border-radius:32px;background:rgba(255,255,255,.95);box-shadow:0 26px 60px rgba(60,40,100,.18);transform:scaleY(.3) translateY(-24px);opacity:0;transform-origin:top center;transition:transform .58s var(--spring),opacity .25s;pointer-events:none}
+.open .tray{transform:scaleY(1) translateY(0);opacity:1;pointer-events:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chips a{padding:8px 14px;border-radius:14px;background:#f4f5fb;font-size:13px;font-weight:600;transition:transform .3s var(--spring),background .2s}
+.chips a:hover{transform:translateY(-3px) scale(1.05);background:#ffe6ee}
+.chips a:nth-child(2){background:#e8f4ff}.chips a:nth-child(3){background:#e9fbf2}.chips a:nth-child(4){background:#fff3e0}
+.bar-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eef0f6;padding-top:12px;font-size:12px;color:#7c7d92}
+.cta{background:#1c1d2b;color:#fff;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:600}
 
 </style>
 </head>
 <body>
-<div class="nav-shell"><div class="stage">
-    <main>
-      <small>Your home companion<br>Meet the prototype</small><h1>Say hello to Pip</h1>
-      <div class="film"><img data-media="robot" src="../nav/robot.webp" alt="" draggable="false"><video src="../nav/memo.mp4"  muted loop playsinline></video></div>
-      <button class="apply" data-action="Apply to the beta" aria-label="Apply to the beta">Join the Founding Family <span>Apply to the beta →</span></button>
-    </main>
-    <div class="shade"></div>
-    <div class="bar">
-      <header><i class="flower"></i><strong>MODUBOX</strong><button class="toggle bars-toggle" aria-controls="drawer" aria-expanded="false" aria-label="Open menu"><span class="persistent"><i class="burger"></i></span></button></header>
-      <nav id="drawer">
-        <div class="links"><div class="row" style="--i:0"><button class="" data-action="Technology" aria-label="Technology"><span data-copy>Technology</span></button></div><div class="row" style="--i:1"><button class="" data-action="Company" aria-label="Company"><span data-copy>Company</span></button></div><div class="row" style="--i:2"><button class="" data-action="Careers" aria-label="Careers"><span data-copy>Careers</span></button></div><div class="row" style="--i:3"><button class="" data-action="Journal" aria-label="Journal"><span data-copy>Journal</span></button></div><div class="row" style="--i:4"><button class="" data-action="Beta" aria-label="Beta"><span data-copy>Beta</span></button></div></div>
-        <button class="story" data-action="Our story" aria-label="Our story"><img data-media="team" src="../nav/team.webp" alt="" draggable="false"><img data-media="story" src="../nav/story.webp" alt="" draggable="false"><span>◉ &nbsp;Our story</span></button>
-        <footer>Our robotics studio <span>Prototype studio</span><button class="" data-action="Beta Application" aria-label="Beta Application"><span data-copy>Beta Application</span></button></footer>
-      </nav>
-    </div></div></div>
+<div class="nav-fit"><div class="stage" id="stage"><svg viewBox="0 0 660 350" width="660" height="350" style="position:absolute;inset:0" preserveAspectRatio="xMidYMid slice"><rect width="660" height="350" fill="#fff7f5"/><circle cx="140" cy="100" r="58" fill="#fb7185" opacity=".22"/><path d="M-20 180 C 120 115, 240 235, 380 160 S 560 140, 690 200" stroke="#fb7185" stroke-width="18" fill="none" opacity="0.25" stroke-linecap="round"/><path d="M-20 208 C 120 143, 240 263, 380 188 S 560 168, 690 228" stroke="#818cf8" stroke-width="16" fill="none" opacity="0.36" stroke-linecap="round"/><path d="M-20 236 C 120 171, 240 291, 380 216 S 560 196, 690 256" stroke="#fb7185" stroke-width="14" fill="none" opacity="0.47" stroke-linecap="round"/><path d="M-20 264 C 120 199, 240 319, 380 244 S 560 224, 690 284" stroke="#818cf8" stroke-width="12" fill="none" opacity="0.5800000000000001" stroke-linecap="round"/><path d="M-20 292 C 120 227, 240 347, 380 272 S 560 252, 690 312" stroke="#fb7185" stroke-width="10" fill="none" opacity="0.69" stroke-linecap="round"/><path d="M-20 320 C 120 255, 240 375, 380 300 S 560 280, 690 340" stroke="#818cf8" stroke-width="8" fill="none" opacity="0.8" stroke-linecap="round"/></svg><div class="hero"><h1>One bar. Infinite bounce.</h1><p>顶部胶囊栏点击「菜单」，托盘会带着弹簧手感向下舒展开。</p></div><div class="bar-wrap"><div class="bar-head"><div class="brand"><i></i>PULSE</div><button class="toggle" aria-expanded="false"><span class="lbl-closed">菜单 ▾</span><span class="lbl-open">收起 ▴</span></button></div><div class="tray"><div class="chips"><a href="#">产品动态</a><a href="#">组件市场</a><a href="#">灵感画廊</a><a href="#">更新日志</a></div><div class="bar-foot"><span>用设计点亮日常</span><button class="cta">免费开始使用</button></div></div></div></div></div>
 <script>
 (function(){
-  const stage = document.querySelector('.stage');
-  const shell = document.querySelector('.nav-shell');
+  var stage = document.querySelector('.stage');
+  var fitBox = document.querySelector('.nav-fit');
+  var toggles = Array.from(stage.querySelectorAll('.toggle'));
   function fit(){
-    const w = shell.clientWidth, h = shell.clientHeight;
-    if (!w || !h) return;
-    const narrow = w / h < 1.12 || (w < 560 && h >= 400);
-    const zoom = narrow ? Math.min(w / 375, h / 553) : Math.min(w / 660, h / 350);
-    stage.classList.toggle('mobile', narrow);
-    stage.style.width = (w / zoom) + 'px';
-    stage.style.height = (h / zoom) + 'px';
-    stage.style.transform = 'scale(' + zoom + ')';
+    var s = Math.min(window.innerWidth / 660, window.innerHeight / 350);
+    fitBox.style.transform = 'scale(' + s + ')';
   }
-  new ResizeObserver(fit).observe(shell); fit();
-  const toggle = stage.querySelector('.toggle');
-  let open = false;
   function setOpen(v){
-    open = !!v;
-    stage.classList.toggle('open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    if (!open) stage.removeAttribute('data-hover');
+    var on = !!v;
+    stage.classList.toggle('open', on);
+    toggles.forEach(function(t){ t.setAttribute('aria-expanded', String(on)); });
   }
-  window.__navSetOpen = setOpen;
-  stage.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (btn === toggle) { e.stopPropagation(); setOpen(!open); return; }
-    if (btn && btn.dataset.action) { setOpen(false); return; }
-    if (open && !e.target.closest('nav')) setOpen(false);
+  function isOpen(){ return stage.classList.contains('open'); }
+  stage.addEventListener('click', function(e){
+    var t = e.target.closest('.toggle');
+    if (t) { e.stopPropagation(); setOpen(!isOpen()); return; }
+    if (e.target.closest('[data-close]') || e.target.closest('.backdrop')) { setOpen(false); return; }
+    if (e.target.closest('nav a, .drawer a, .links a, .top-links a, .grid a, .chips a, .pill-list a')) { setOpen(false); return; }
+    if (isOpen() && (e.target.closest('.page') || e.target.closest('.hero'))) { setOpen(false); }
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { setOpen(false); toggle.focus({ preventScroll: true }); } });
-  // 悬停切换（斜切导航的影像、回弹导航的故事图）
-  stage.querySelectorAll('.links button').forEach((btn, i) => {
-    btn.addEventListener('pointerenter', () => { stage.dataset.hover = String(i); });
-    btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) stage.dataset.hover = String(i); });
-  });
-  const nav = stage.querySelector('nav');
-  if (nav) nav.addEventListener('pointerleave', () => { stage.removeAttribute('data-hover'); });
-  // 视频：进入视口再播放
-  const video = stage.querySelector('video');
-  if (video) {
-    video.muted = true;
-    const play = () => { video.classList.add('playing'); video.play().catch(() => {}); };
-    if (video.readyState >= 2) play(); else video.addEventListener('loadeddata', play, { once: true });
-    new IntersectionObserver(([en]) => { if (en.isIntersecting) video.play().catch(() => {}); else video.pause(); }).observe(stage);
-  }
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { if (isOpen()) setOpen(false); else if (window.parent !== window) window.parent.postMessage('modubox-escape', '*'); } });
+  if (new URLSearchParams(location.search).get('open') === '1') setTimeout(function(){ setOpen(true); }, 80);
+  window.addEventListener('resize', fit);
+  window.__navSetOpen = function(v){ setOpen(v); };
+  fit();
 })();
 </script>
 </body>

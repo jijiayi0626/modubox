@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ModuBox · 为你的页面，挑一箱好玩的组件</title>
-<meta name="description" content="ModuBox：122 个网页组件与动效目录、六框架源码、地标语言切换菜单、十种导航菜单，以及左侧滑出侧边栏等实用组件。">
-<link rel="stylesheet" href="site.css?v=20261227c">
-<link rel="stylesheet" href="sidebar.css?v=20261227c">
+<meta name="description" content="ModuBox：122 个全部自带可交互演示的组件库、地标语言切换菜单、十种导航菜单、左侧滑出侧边栏与六框架封装源码。">
+<link rel="stylesheet" href="site.css?v=20261227d">
+<link rel="stylesheet" href="sidebar.css?v=20261227d">
 </head>
 <body>
 <a class="skip" href="#library">跳到组件库</a>
@@ -167,6 +167,7 @@
       <div>
         <p class="kicker">Library</p>
         <h2>逛逛组件库</h2>
+        <p class="lib-sub muted small">122 个组件全部有本站自研的可交互演示，点卡片就能玩</p>
       </div>
       <div class="view-switch" role="group" aria-label="切换视图">
         <button type="button" class="vs" data-view="grid" aria-pressed="true" title="网格视图">
@@ -375,7 +376,7 @@
     </div>
     <details class="faq" open>
       <summary>ModuBox 是什么？</summary>
-      <p>一个纯静态的组件展示站：122 个组件的目录索引，加上手写的地标语言切换菜单、十种导航菜单和四个实用组件（侧边栏、Toast、确认框、标签页）。没有构建步骤、没有外部依赖，所有演示组件与交互均为本站自行实现，双击 <code>index.html</code> 也能离线打开。</p>
+      <p>一个纯静态、零外部依赖的自研组件展示站：122 个目录组件每一个都有本站自己实现的可交互演示（点开卡片即玩），另有地标语言切换菜单、十种自研导航菜单、左侧滑出侧边栏以及 Toast、确认框、标签页。双击 <code>index.html</code> 也能离线打开。</p>
     </details>
     <details class="faq">
       <summary>「复制给 AI」的提示词是干什么用的？</summary>
@@ -397,11 +398,11 @@
 </section>
 </main>
 
-<!-- 组件详情（尚未做实机的组件点开时使用） -->
-<dialog class="comp-dialog" id="comp-dialog" aria-labelledby="comp-title">
+<!-- 组件实时演示弹窗：122 个组件点开都是真交互 -->
+<dialog class="comp-dialog cd-playground" id="comp-dialog" aria-labelledby="comp-title">
   <div class="cd-head">
     <div>
-      <p class="cd-kicker" id="comp-kicker">组件</p>
+      <p class="cd-kicker" id="comp-kicker">实时交互演示</p>
       <h3 id="comp-title">组件名</h3>
       <p class="cd-en" id="comp-en"></p>
     </div>
@@ -409,16 +410,21 @@
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8m0-8-8 8"/></svg>
     </button>
   </div>
+  <div class="cd-stage">
+    <iframe id="comp-frame" title="组件实时交互演示" src="about:blank"></iframe>
+  </div>
   <p class="cd-desc" id="comp-desc"></p>
-  <dl class="cd-meta">
-    <div><dt>分类</dt><dd id="comp-cat"></dd></div>
-    <div><dt>框架</dt><dd id="comp-fw"></dd></div>
-    <div><dt>交互</dt><dd id="comp-act"></dd></div>
-  </dl>
-  <p class="cd-note" id="comp-note"></p>
-  <div class="cd-foot">
-    <button type="button" class="btn outline sm" id="comp-copy">复制给 AI 的提示词</button>
-    <button type="button" class="btn solid sm" data-comp-close>知道了</button>
+  <p class="cd-meta-line"><span id="comp-cat"></span><i>·</i><span id="comp-fw"></span><i>·</i><span id="comp-act"></span></p>
+  <div class="cd-foot cd-foot-split">
+    <div class="cd-left">
+      <button type="button" class="btn outline sm" id="comp-replay">↻ 重播演示</button>
+      <a class="btn outline sm" id="comp-open" href="demos/country-menu.html" target="_blank" rel="noreferrer">新窗口打开 ↗</a>
+      <a class="btn outline sm" id="comp-jump" href="#navs" hidden>看完整专区 ↓</a>
+    </div>
+    <div class="cd-right">
+      <button type="button" class="btn outline sm" id="comp-copy">复制给 AI 的提示词</button>
+      <button type="button" class="btn solid sm" data-comp-close>关闭</button>
+    </div>
   </div>
 </dialog>
 
@@ -439,9 +445,9 @@
   </div>
 </footer>
 
-<script src="assets/catalog-data.js?v=20261227c"></script>
-<script src="assets/fw-snippets-data.js?v=20261227c"></script>
-<script src="sidebar.js?v=20261227c"></script>
-<script src="site.js?v=20261227c"></script>
+<script src="assets/catalog-data.js?v=20261227d"></script>
+<script src="assets/fw-snippets-data.js?v=20261227d"></script>
+<script src="sidebar.js?v=20261227d"></script>
+<script src="site.js?v=20261227d"></script>
 </body>
 </html>

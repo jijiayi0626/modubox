@@ -1,0 +1,30 @@
+/* ModuBox Demo Engine · 背景 / Hero / 文字 / 光标 / 其他组件样式 */
+.fx-title { position: absolute; left: 16px; bottom: 14px; z-index: 5; font-size: 12px; color: rgba(255,255,255,.8); text-shadow: 0 1px 6px rgba(0,0,0,.3); pointer-events: none; }
+.fx-title.dark { color: rgba(20,25,40,.7); text-shadow: none; }
+
+/* matcha */
+.mt-box { width: 300px; text-align: center; position: relative; z-index: 4; }
+
+/* text selection */
+.txt-card { width: 340px; padding: 24px; background: #fff; border-radius: 24px; box-shadow: 0 18px 44px rgba(20,25,50,.12); user-select: text; position: relative; z-index: 3; }
+.txt-card p { font-size: 16px; line-height: 1.85; color: #22283a; margin: 0 0 14px; }
+.sel-flower { position: fixed; pointer-events: none; z-index: 50; transform: translate(-50%,-100%); transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
+
+/* inline morph */
+.morph-sentence { font-size: 24px; font-weight: 700; color: #1d2333; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 420px; text-align: center; }
+.morph-slot { display: inline-grid; overflow: hidden; height: 1.3em; background: #eef1ff; color: #4f46e5; padding: 0 14px; border-radius: 12px; cursor: pointer; vertical-align: middle; }
+.morph-word { display: block; height: 1.3em; line-height: 1.3em; transition: transform .45s cubic-bezier(.34,1.56,.64,1), opacity .3s; }
+
+/* folder */
+.gf-scene { position: relative; width: 260px; height: 200px; display: grid; place-items: end center; perspective: 700px; cursor: pointer; }
+.gf-back { width: 210px; height: 140px; border-radius: 18px; background: linear-gradient(145deg, rgba(129,140,248,.5), rgba(192,132,252,.4)); backdrop-filter: blur(10px); position: relative; box-shadow: 0 20px 40px rgba(90,80,200,.25); }
+.gf-back::before { content: ""; position: absolute; top: -18px; left: 0; width: 86px; height: 24px; border-radius: 12px 12px 0 0; background: rgba(129,140,248,.55); }
+.gf-doc { position: absolute; left: 16px; right: 16px; height: 96px; border-radius: 10px; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.1); padding: 10px; font-size: 11px; color: #444; transition: transform .45s cubic-bezier(.34,1.56,.64,1); }
+.gf-front { position: absolute; left: 0; right: 0; bottom: 0; height: 126px; border-radius: 18px; background: linear-gradient(160deg, rgba(255,255,255,.72), rgba(199,210,255,.45)); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.85); transform-origin: bottom center; transition: transform .5s cubic-bezier(.34,1.56,.64,1); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 18px; font-size: 13px; font-weight: 700; color: #3b3f66; }
+
+/* collaboration */
+.ci-card { width: 300px; background: #fff; border-radius: 24px; padding: 20px; box-shadow: 0 20px 46px rgba(20,25,50,.14); }
+
+/* lens / frost / asciify */
+.lens-box { position: relative; width: 360px; height: 250px; border-radius: 22px; overflow: hidden; cursor: crosshair; box-shadow: 0 20px 44px rgba(20,25,50,.16); }
+.lens-circle { position: absolute; width: 130px; height: 130px; border-radius: 50%; pointer-events: none; transform: translate(-50%,-50%); left: 50%; top: 50%; }

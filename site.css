@@ -445,30 +445,42 @@ pre.fw-usage .tk-t { color: #0a5677; }
 .util-tags span { font: 11px/1 var(--mono); letter-spacing: .02em; color: #444; background: #f1f1ee; border-radius: 999px; padding: 4px 8px; }
 .nav-card.flash { box-shadow: 0 0 0 2px var(--fg), inset 0 0 0 1px var(--line); transition: box-shadow .3s; }
 
-/* ---------- 组件详情弹窗 ---------- */
+/* ---------- 组件实时演示弹窗 ---------- */
+.lib-sub { margin: 6px 0 0; }
 .comp-dialog {
-  width: min(92vw, 520px); border: 0; border-radius: 20px; padding: 22px 22px 18px;
+  width: min(92vw, 520px); border: 0; border-radius: 22px; padding: 20px 22px 18px;
   background: #fff; color: var(--fg);
   box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .5), 0 0 0 1px rgba(0, 0, 0, .05);
   font: 14px/1.6 var(--sans);
 }
-.comp-dialog::backdrop { background: rgba(12, 12, 14, .46); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
-.comp-dialog[open] { animation: cd-in .3s cubic-bezier(.21, .83, .23, 1); }
-@keyframes cd-in { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+.comp-dialog.cd-playground { width: min(94vw, 900px); max-height: 94vh; overflow-y: auto; }
+.comp-dialog::backdrop { background: rgba(12, 12, 18, .52); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.comp-dialog[open] { animation: cd-in .28s cubic-bezier(.21, .83, .23, 1); }
+@keyframes cd-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
 .cd-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.cd-kicker { margin: 0 0 6px; font: 600 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.comp-dialog h3 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+.cd-kicker { margin: 0 0 5px; font: 600 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #4f6bff; }
+.comp-dialog h3 { margin: 0; font-size: 21px; letter-spacing: -.02em; }
 .cd-en { margin: 3px 0 0; font: 12px/1.4 var(--mono); color: var(--muted-2); }
-.cd-x { flex: none; width: 30px; height: 30px; border: 0; background: transparent; border-radius: 9px; cursor: pointer; color: var(--muted); display: grid; place-items: center; }
-.cd-x:hover { background: var(--bg-2); color: var(--fg); }
+.cd-x { flex: none; width: 32px; height: 32px; border: 0; background: #f3f4f8; border-radius: 50%; cursor: pointer; color: var(--muted); display: grid; place-items: center; }
+.cd-x:hover { background: #e7e9f2; color: var(--fg); }
 .cd-x svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
-.cd-desc { margin: 14px 0 0; font-size: 14px; color: #3a3a40; line-height: 1.7; }
-.cd-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0 0; padding: 12px; border-radius: 12px; background: #f6f6f4; }
-.cd-meta dt { font: 600 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted-2); }
-.cd-meta dd { margin: 5px 0 0; font-size: 12.5px; line-height: 1.45; word-break: break-word; }
-.cd-note { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
-.cd-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
-
+.cd-stage {
+  margin-top: 14px; position: relative; width: 100%; aspect-ratio: 16 / 9.6; max-height: 58vh;
+  border-radius: 18px; overflow: hidden; border: 1px solid #e4e7f2;
+  background: radial-gradient(#d4d9eb 1px, transparent 1px) 0 0 / 18px 18px #f8f9fd;
+}
+.cd-stage iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+.cd-desc { margin: 13px 0 0; font-size: 14px; color: #3a3f52; line-height: 1.65; }
+.cd-meta-line { margin: 8px 0 0; font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cd-meta-line i { font-style: normal; opacity: .45; }
+.cd-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.cd-foot-split { justify-content: space-between; }
+.cd-left, .cd-right { display: flex; flex-wrap: wrap; gap: 8px; }
+.cd-foot .btn { text-decoration: none; display: inline-flex; align-items: center; }
+@media (max-width: 680px) {
+  .cd-foot-split { flex-direction: column; }
+  .cd-stage { aspect-ratio: 4 / 3; }
+}
 @media (max-width: 680px) {
   .nav-burger span { display: none; }
   .nav-burger { padding: 0 9px; }

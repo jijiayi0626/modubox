@@ -2,210 +2,69 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>胶囊展开导航</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>胶囊展开导航 · ModuBox 导航</title>
 <style>
-html,body{margin:0;height:100%;background:transparent}
-body{display:grid;place-items:center;overflow:hidden}
-.nav-shell{position:relative;width:100%;height:100%;}
-.stage{position:absolute;left:0;top:0;width:660px;height:350px;transform-origin:top left}
-.motion-body{height:var(--motion-height);overflow:clip}
-.stage{position:relative;overflow:clip;isolation:isolate;transform-origin:top left;background:#fff;color:#141414;font:400 7px/1.3 NavGeist,Arial,sans-serif;letter-spacing:-.025em;text-align:left;--out:cubic-bezier(.21,.83,.23,1);--smooth:cubic-bezier(.72,0,.16,1);--snap:cubic-bezier(.18,.95,.25,1.08)}
-.stage *{box-sizing:border-box}
-:where(button,input){font:inherit;color:inherit;letter-spacing:inherit;text-align:inherit;background:none;cursor:pointer;border:0;padding:0;margin:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.stage button:focus-visible,.stage input:focus-visible{outline:2px solid #258bff;outline-offset:1px;box-shadow:0 0 0 4px #fff;z-index:20}
-button{position:relative}
-.stage button:active{opacity:.8}
-img,video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.stage svg{vertical-align:middle;flex:none}
-:where(h1,p){margin:0;font-weight:inherit;position:absolute;letter-spacing:-.052em;line-height:1}
-main,.shade,nav,header,footer{position:absolute}
-main,.shade{inset:0}
-main{overflow:clip;isolation:isolate}
-main>img{position:absolute;inset:0}
-header,footer{display:flex;align-items:center;justify-content:space-between}
-nav{z-index:3;inset:0}
-header{z-index:4}
-.shade{background:#07070d;opacity:0;transition:opacity .42s;pointer-events:none;z-index:2}
-.open .shade{opacity:.55;pointer-events:auto}
-/* Let the wider label size the control. Both states share one icon position. */
-.stage .toggle{position:absolute;z-index:6;white-space:nowrap;display:grid}
-.toggle>span{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:5px;transition:opacity .2s}
-.toggle i{font-style:normal;flex:none}
-.toggle .opened,.open .toggle .closed{opacity:0}
-.open .toggle .opened{opacity:1}
-.round-toggle>span{justify-content:flex-end;gap:var(--label-gap)}
-.round-toggle>span>i,.round-toggle:before{width:var(--diameter);height:var(--diameter);border-radius:50%;display:grid;place-items:center}
-.round-toggle:before{content:"";grid-area:1/1;place-self:center end;z-index:-1;background:var(--disc);transition:background-color .32s}
-.open .round-toggle:before{background:var(--accent)}
-.round-toggle .opened svg{rotate:-90deg;transition:rotate .5s var(--out)}
-.open .round-toggle .opened svg{rotate:0deg}
-.toggle:after{content:"";position:absolute;inset:-5px;min-width:22px;min-height:22px}
-.burger{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;width:10px;height:4px;--stroke:.72}
-.burger:before,.burger:after,.burger>b{content:"";background:currentColor;display:block;width:100%;height:1px;transform:scaleY(var(--stroke))}
-.triple{height:6px;--stroke:.55}
-.bars-toggle .burger{position:relative;--offset:1.5px}
-.bars-toggle .burger:before,.bars-toggle .burger:after{position:absolute;top:50%;transition:rotate .28s var(--out),translate .23s var(--out)}
-.bars-toggle .burger:before{translate:0 calc(-50% - var(--offset))}
-.bars-toggle .burger:after{translate:0 calc(-50% + var(--offset))}
-.open .bars-toggle .burger:before{translate:0 -50%;rotate:45deg}
-.open .bars-toggle .burger:after{translate:0 -50%;rotate:-45deg}
-.row{display:flex;overflow:clip;align-items:center}
-.row button{transform:translateY(110%);transition:transform .3s var(--out),opacity .25s,color .25s}
-.open .row button{transform:none;transition-duration:.5s,.22s,.22s;transition-delay:calc(var(--wait, .14s) + var(--i)*var(--step, .045s)),0s,0s}
-.row button:is(:hover,:focus-visible){opacity:.56}
-.row:focus-within{overflow:visible}
-.photo-card{overflow:hidden;border-radius:5px;color:white}
-.photo-card img{transition:transform .65s var(--out)}
-.photo-card:hover img{transform:scale(1.05)}
-.photo-card span{position:absolute;left:7px;top:7px;color:white;text-shadow:0 1px 5px #1119}
-.photo-card i{position:absolute;bottom:7px;right:7px;border-radius:50%;background:white;width:21px;height:21px;color:#131313;display:grid;place-items:center}
-.socials{display:flex;gap:4px;align-items:center}
-.socials button{display:grid;place-items:center;height:21px;width:21px;border-radius:50%;background:#eeede9;color:#171726;font-size:9px}
-.camera{display:grid;place-items:center;border-radius:27%;width:8px;height:8px;border:1px solid}
-.camera:after{content:"";width:3px;height:3px;border-radius:50%;border:1px solid}
-output{position:absolute;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);background:#17171df0;box-shadow:0 3px 20px #0002;color:white;padding:9px 16px;border-radius:30px;font-size:12px;pointer-events:none;overflow-wrap:anywhere}
-.mobile{font-size:12px}
-.mobile .toggle:after{min-width:36px;min-height:36px}
-.mobile .burger{width:15px;height:7px;--stroke:1}
-.mobile .triple{height:11px}
-.mobile .bars-toggle .burger{--offset:3px}
-.mobile .toggle svg{width:16px;height:16px}
-.mobile .socials button{height:32px;width:32px;font-size:13px}
-.mobile .camera{width:13px;height:13px}
-@media(prefers-reduced-motion:reduce){.stage,.stage *,.stage *::before,.stage *::after{transition:none!important;animation:none!important}}
-.stage.still *{animation-play-state:paused!important}
-:host([data-reduced-motion=true]) .stage,:host([data-reduced-motion=true]) .stage *,:host([data-reduced-motion=true]) .stage *::before,:host([data-reduced-motion=true]) .stage *::after{transition:none!important;animation:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.nav-fit{position:absolute;left:50%;top:50%;width:660px;height:350px;margin-left:-330px;margin-top:-175px;transform-origin:center center}
+.stage{position:relative;width:660px;height:350px;overflow:hidden;isolation:isolate;border-radius:0;box-shadow:0 0 0 1px rgba(20,25,50,.05);--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.3,1.55,.45,1)}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid #6366f1;outline-offset:3px}
+a{color:inherit;text-decoration:none}
+.lbl-open{display:none}
+.open .lbl-open{display:inline}
+.open .lbl-closed{display:none}
 
-.stage{--paper:#fff;--ink:#060509;--soft:#d3d3d4;background:var(--paper);color:var(--ink);transition:background .42s,color .42s}
-.stage.dark{--paper:#101013;--ink:#fafafa;--soft:#343438}
-main header{inset:9px 10px auto;font-size:6px;gap:6px}
-main header strong{margin-right:auto;font-weight:950;font-size:27px;line-height:.85;letter-spacing:-.08em;transform:scaleX(1.3);transform-origin:left}
-main header button:last-child{padding:5px 10px;background:var(--ink);color:var(--paper);border-radius:30px}
-.catalog{position:absolute;left:50%;top:49.5%;translate:-50% -50%;display:grid;place-items:center}
-.orbit{position:absolute;width:1px;height:1px;animation:spin 66s linear infinite}
-@keyframes spin{to{rotate:360deg}}
-.orbit div{position:absolute;top:0;left:0;width:48px;height:57px;translate:-50% -50%;border-radius:14px;overflow:hidden;transform:rotate(calc(var(--i)*45deg + 3deg)) translateY(-92px)}
-.orbit img{object-fit:contain;object-position:center center;background:#fff}
-.upload{border-radius:10px;border:1px solid #8a8a8a55;width:50px;height:50px;text-align:center;color:var(--ink)}
-.upload span{position:absolute;left:50%;translate:-50% 0;bottom:-14px;font-size:5px;white-space:nowrap;max-width:83px;text-overflow:ellipsis;overflow:hidden}
-.styles{position:absolute;right:12px;top:50%;translate:0 -50%;display:grid;gap:4px;font-size:5.5px}
-.styles .row{justify-content:end}
-.styles .row button{transform:none;padding:3px 6px;border:1px solid #87878733;border-radius:2px}
-.styles .row:first-child button,.styles .row:last-child button{opacity:.5;border-color:transparent}
-aside{position:absolute;top:50%;right:0;translate:0 -50%;background:#070707;color:white;font-size:8px;font-weight:800;padding:5px 4px;pointer-events:none}
-aside b{display:block;writing-mode:vertical-rl;rotate:180deg;font-size:5px;margin-top:6px;font-weight:500}
-h1{left:11px;bottom:5.5%;font-size:32px;letter-spacing:-.06em;line-height:.99}
-h1 span{opacity:.62}
-main footer{bottom:5.5%;left:49%;right:10px;font-size:4px}
-main footer button{text-transform:uppercase}
-.capsule{top:11px;left:50%;translate:-50%;width:95px;height:18px;border-radius:50px;padding:0 4px 0 47px;background:#050409;color:#fff;font-size:6px}
-.toggle{left:6px;top:0;height:100%;width:35px}
-.toggle>span{justify-content:flex-start}
-.toggle:after{right:1px}
-.label{display:grid;overflow:hidden}
-.label span{grid-area:1/1;transition:translate .32s var(--smooth)}
-.label span:last-child{translate:0 100%}
-.open .label span:first-child{translate:0 -100%}
-.open .label span:last-child{translate:0 0}
-.theme{width:14px;height:14px;border:1px solid #ffffff26;border-radius:50%;text-align:center}
-.theme[aria-pressed=false] svg+svg,.theme[aria-pressed=true] svg:first-child{display:none}
-.capsule button:last-child{background:#302f35;padding:2px 6px;border-radius:20px}
-nav{inset:5px auto auto 50%;translate:-50%;border-radius:12px;background:var(--soft);width:111px;height:239px;padding:39px 8px 10px;clip-path:inset(7px 9px calc(100% - 23px) 9px round 12px);transition:clip-path .41s cubic-bezier(.45,.09,.23,1);font-size:5.5px;font-weight:500}
-.open nav{clip-path:inset(0 round 12px)}
-nav>*{opacity:0;transition:opacity .14s}
-.open nav>*{opacity:1;transition-delay:.23s}
-nav small{display:block;color:#505055;line-height:2;margin-bottom:3px}
-.dark nav small{color:#ddd}
-.links{font-size:9px;line-height:1.65;letter-spacing:-.042em;padding-bottom:16px;margin-bottom:8px;border-bottom:1px solid #7773;--wait:.18s}
-.links button:before{content:'↳';margin-left:-1em;display:inline-block;width:1em;transition:margin .3s}
-.links button:hover:before{margin-left:0}
-.minor{line-height:1.6;--wait:.26s}
-nav footer{bottom:10px;display:block}
-.mobile .capsule{width:158px;height:36px;top:16px;padding:0 7px 0 82px;font-size:11px}
-.mobile .toggle{width:65px;left:10px}
-.mobile .theme{width:23px;height:23px}
-.mobile .orbit{animation-duration:76s}
-.mobile main header{top:18px;font-size:9px}
-.mobile main header button:last-child{padding:8px}
-.mobile .catalog{top:44%}
-.mobile .upload span{font-size:8px;bottom:-19px;max-width:96px}
-.mobile .styles{top:auto;bottom:26%;right:0;width:100%;display:flex;justify-content:center;font-size:9px;translate:none}
-.mobile h1{font-size:39px;bottom:7%}
-.mobile main footer{font-size:8px;bottom:2%}
-.mobile nav{top:9px;width:174px;height:410px;font-size:11px;padding:62px 17px 20px;clip-path:inset(9px 11px calc(100% - 40px) 11px round 18px)}
-.mobile.open nav{clip-path:inset(0 round 20px)}
-.mobile nav .links{font-size:17px;line-height:1.85}
-.mobile nav .minor{line-height:2}
-.mobile nav footer{bottom:20px}
+
+.stage{background:linear-gradient(135deg,#eef2ff,#f5f3ff 55%,#fdf4ff);color:#1d1b3a}
+.hero{position:absolute;inset:0;padding:96px 34px 20px}
+.hero h1{font-size:34px;margin:0 0 10px;letter-spacing:-.03em}
+.hero p{font-size:12px;color:#6c688c}
+.pill-box{position:absolute;left:50%;top:24px;transform:translateX(-50%);width:134px;height:46px;border-radius:999px;background:#ffffff;color:#1d1b3a;box-shadow:0 12px 32px rgba(80,70,180,.16);border:1px solid rgba(130,120,230,.18);z-index:15;overflow:hidden;transition:width .52s var(--spring),height .52s var(--spring),border-radius .4s,background .3s,transform .52s var(--spring)}
+.pill-box.open-pill{}
+.pill-trigger{width:100%;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:13px;font-weight:700;position:relative;z-index:3}
+.pill-trigger .dot{width:10px;height:10px;border-radius:50%;background:#6366f1;transition:transform .4s}
+.pill-list{padding:6px 16px 16px;display:flex;flex-direction:column;gap:4px}
+.pill-list a{display:flex;justify-content:space-between;padding:10px 12px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;transform:translateY(-10px);transition:opacity .3s,transform .4s var(--ease),background .2s}
+.pill-list a:hover{background:#eef2ff}
+.stage.open .pill-box{width:286px;height:280px;border-radius:26px;background:#ffffff;transform:translateX(-50%)}
+.stage.open .pill-trigger .dot{background:#ef4444;transform:scale(1.3)}
+.stage.open .pill-list a{opacity:1;transform:none}
+.stage.open .pill-list a:nth-child(2){transition-delay:.05s}.stage.open .pill-list a:nth-child(3){transition-delay:.1s}.stage.open .pill-list a:nth-child(4){transition-delay:.15s}
 
 </style>
 </head>
 <body>
-<div class="nav-shell"><div class="stage">
-    <main>
-      <header><strong>F</strong><button class="" data-action="Account" aria-label="Account"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 8a8 8 0 0 1 16 0"/></svg></button><button class="" data-action="Get started" aria-label="Get started"><span data-copy>Get started</span></button></header>
-      <div class="catalog">
-        <div class="orbit"><div style="--i:0"><img data-media="look0" src="../nav/look0.webp" alt="" draggable="false"></div><div style="--i:1"><img data-media="look1" src="../nav/look1.webp" alt="" draggable="false"></div><div style="--i:2"><img data-media="look2" src="../nav/look2.webp" alt="" draggable="false"></div><div style="--i:3"><img data-media="look3" src="../nav/look3.webp" alt="" draggable="false"></div><div style="--i:4"><img data-media="look4" src="../nav/look4.webp" alt="" draggable="false"></div><div style="--i:5"><img data-media="look5" src="../nav/look5.webp" alt="" draggable="false"></div><div style="--i:6"><img data-media="look6" src="../nav/look6.webp" alt="" draggable="false"></div><div style="--i:7"><img data-media="look7" src="../nav/look7.webp" alt="" draggable="false"></div></div>
-        <button class="upload" aria-label="Choose a local image"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5L10 17.5a2 2 0 0 1-3-3l7.5-7.5"/></svg><span>Upload or drop your assets</span></button><input type="file" hidden accept="image/*">
-      </div>
-      <div class="styles"><div class="row" style="--i:0"><button class="" data-action="UGC" aria-label="UGC"><span data-copy>UGC</span></button></div><div class="row" style="--i:1"><button class="" data-action="Lifestyle shots" aria-label="Lifestyle shots"><span data-copy>Lifestyle shots</span></button></div><div class="row" style="--i:2"><button class="" data-action="Ads" aria-label="Ads"><span data-copy>Ads</span></button></div><div class="row" style="--i:3"><button class="" data-action="Stories" aria-label="Stories"><span data-copy>Stories</span></button></div><div class="row" style="--i:4"><button class="" data-action="Street style" aria-label="Street style"><span data-copy>Street style</span></button></div><div class="row" style="--i:5"><button class="" data-action="PDPs" aria-label="PDPs"><span data-copy>PDPs</span></button></div></div>
-      <aside>W. <b>Site of the Day</b></aside>
-      <h1>Your catalog,<br><span>instantly re-shot.</span></h1>
-      <footer>©2026 <button class="" data-action="Scroll down" aria-label="Scroll down"><span data-copy>Scroll down</span></button></footer>
-    </main>
-    <header class="capsule"><button class="toggle bars-toggle" aria-controls="drawer" aria-expanded="false" aria-label="Open menu"><span class="persistent"><i class="burger"></i><span class="label"><span>Menu</span><span>Close</span></span></span></button><button class="theme" aria-label="Toggle theme" aria-pressed="false"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2m0 16v2M4 12H2m20 0h-2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button><button class="" data-action="Progress" aria-label="Progress">0%</button></header>
-    <nav id="drawer"><small>Main</small><div class="links"><div class="row" style="--i:0"><button class="" data-action="PDP's" aria-label="PDP's"><span data-copy>PDP's</span></button></div><div class="row" style="--i:1"><button class="" data-action="Products" aria-label="Products"><span data-copy>Products</span></button></div><div class="row" style="--i:2"><button class="" data-action="Videos" aria-label="Videos"><span data-copy>Videos</span></button></div><div class="row" style="--i:3"><button class="" data-action="Our features" aria-label="Our features"><span data-copy>Our features</span></button></div></div>
-      <small>Other</small><div class="minor"><div class="row" style="--i:0"><button class="" data-action="Privacy Policy" aria-label="Privacy Policy"><span data-copy>Privacy Policy</span></button></div><div class="row" style="--i:1"><button class="" data-action="Terms of Service" aria-label="Terms of Service"><span data-copy>Terms of Service</span></button></div><div class="row" style="--i:2"><button class="" data-action="Cookie Policy" aria-label="Cookie Policy"><span data-copy>Cookie Policy</span></button></div></div>
-      <footer><small>Social media</small><button class="" data-action="Instagram" aria-label="Instagram"><span data-copy>Instagram</span></button></footer>
-    </nav></div></div>
+<div class="nav-fit"><div class="stage" id="stage"><svg viewBox="0 0 660 350" width="660" height="350" style="position:absolute;inset:0" preserveAspectRatio="xMidYMid slice"><rect width="660" height="350" fill="#f5f3ff"/><circle cx="140" cy="100" r="58" fill="#818cf8" opacity=".22"/><path d="M-20 180 C 120 115, 240 235, 380 160 S 560 140, 690 200" stroke="#818cf8" stroke-width="18" fill="none" opacity="0.25" stroke-linecap="round"/><path d="M-20 208 C 120 143, 240 263, 380 188 S 560 168, 690 228" stroke="#c084fc" stroke-width="16" fill="none" opacity="0.36" stroke-linecap="round"/><path d="M-20 236 C 120 171, 240 291, 380 216 S 560 196, 690 256" stroke="#818cf8" stroke-width="14" fill="none" opacity="0.47" stroke-linecap="round"/><path d="M-20 264 C 120 199, 240 319, 380 244 S 560 224, 690 284" stroke="#c084fc" stroke-width="12" fill="none" opacity="0.5800000000000001" stroke-linecap="round"/><path d="M-20 292 C 120 227, 240 347, 380 272 S 560 252, 690 312" stroke="#818cf8" stroke-width="10" fill="none" opacity="0.69" stroke-linecap="round"/><path d="M-20 320 C 120 255, 240 375, 380 300 S 560 280, 690 340" stroke="#c084fc" stroke-width="8" fill="none" opacity="0.8" stroke-linecap="round"/></svg><div class="hero"><h1>A pill that becomes a menu.</h1><p>不用额外浮层：胶囊自己变宽、变高，长出里面的链接。</p></div><div class="pill-box"><button class="toggle pill-trigger" aria-expanded="false"><span>LOOP 菜单</span><span class="dot"></span></button><div class="pill-list"><a href="#">作品精选 <span>→</span></a><a href="#">动态实验室 <span>→</span></a><a href="#">团队故事 <span>→</span></a><a href="#">一起合作 <span>→</span></a></div></div></div></div>
 <script>
 (function(){
-  const stage = document.querySelector('.stage');
-  const shell = document.querySelector('.nav-shell');
+  var stage = document.querySelector('.stage');
+  var fitBox = document.querySelector('.nav-fit');
+  var toggles = Array.from(stage.querySelectorAll('.toggle'));
   function fit(){
-    const w = shell.clientWidth, h = shell.clientHeight;
-    if (!w || !h) return;
-    const narrow = w / h < 1.12 || (w < 560 && h >= 400);
-    const zoom = narrow ? Math.min(w / 375, h / 553) : Math.min(w / 660, h / 350);
-    stage.classList.toggle('mobile', narrow);
-    stage.style.width = (w / zoom) + 'px';
-    stage.style.height = (h / zoom) + 'px';
-    stage.style.transform = 'scale(' + zoom + ')';
+    var s = Math.min(window.innerWidth / 660, window.innerHeight / 350);
+    fitBox.style.transform = 'scale(' + s + ')';
   }
-  new ResizeObserver(fit).observe(shell); fit();
-  const toggle = stage.querySelector('.toggle');
-  let open = false;
   function setOpen(v){
-    open = !!v;
-    stage.classList.toggle('open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    if (!open) stage.removeAttribute('data-hover');
+    var on = !!v;
+    stage.classList.toggle('open', on);
+    toggles.forEach(function(t){ t.setAttribute('aria-expanded', String(on)); });
   }
-  window.__navSetOpen = setOpen;
-  stage.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (btn === toggle) { e.stopPropagation(); setOpen(!open); return; }
-    if (btn && btn.dataset.action) { setOpen(false); return; }
-    if (open && !e.target.closest('nav')) setOpen(false);
+  function isOpen(){ return stage.classList.contains('open'); }
+  stage.addEventListener('click', function(e){
+    var t = e.target.closest('.toggle');
+    if (t) { e.stopPropagation(); setOpen(!isOpen()); return; }
+    if (e.target.closest('[data-close]') || e.target.closest('.backdrop')) { setOpen(false); return; }
+    if (e.target.closest('nav a, .drawer a, .links a, .top-links a, .grid a, .chips a, .pill-list a')) { setOpen(false); return; }
+    if (isOpen() && (e.target.closest('.page') || e.target.closest('.hero'))) { setOpen(false); }
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { setOpen(false); toggle.focus({ preventScroll: true }); } });
-  // 悬停切换（斜切导航的影像、回弹导航的故事图）
-  stage.querySelectorAll('.links button').forEach((btn, i) => {
-    btn.addEventListener('pointerenter', () => { stage.dataset.hover = String(i); });
-    btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) stage.dataset.hover = String(i); });
-  });
-  const nav = stage.querySelector('nav');
-  if (nav) nav.addEventListener('pointerleave', () => { stage.removeAttribute('data-hover'); });
-  // 视频：进入视口再播放
-  const video = stage.querySelector('video');
-  if (video) {
-    video.muted = true;
-    const play = () => { video.classList.add('playing'); video.play().catch(() => {}); };
-    if (video.readyState >= 2) play(); else video.addEventListener('loadeddata', play, { once: true });
-    new IntersectionObserver(([en]) => { if (en.isIntersecting) video.play().catch(() => {}); else video.pause(); }).observe(stage);
-  }
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { if (isOpen()) setOpen(false); else if (window.parent !== window) window.parent.postMessage('modubox-escape', '*'); } });
+  if (new URLSearchParams(location.search).get('open') === '1') setTimeout(function(){ setOpen(true); }, 80);
+  window.addEventListener('resize', fit);
+  window.__navSetOpen = function(v){ setOpen(v); };
+  fit();
 })();
 </script>
 </body>

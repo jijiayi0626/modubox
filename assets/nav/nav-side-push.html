@@ -2,179 +2,71 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>侧推导航</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>侧推导航 · ModuBox 导航</title>
 <style>
-html,body{margin:0;height:100%;background:transparent}
-body{display:grid;place-items:center;overflow:hidden}
-.nav-shell{position:relative;width:100%;height:100%;}
-.stage{position:absolute;left:0;top:0;width:660px;height:350px;transform-origin:top left}
-.motion-body{height:var(--motion-height);overflow:clip}
-.stage{position:relative;overflow:clip;isolation:isolate;transform-origin:top left;background:#fff;color:#141414;font:400 7px/1.3 NavGeist,Arial,sans-serif;letter-spacing:-.025em;text-align:left;--out:cubic-bezier(.21,.83,.23,1);--smooth:cubic-bezier(.72,0,.16,1);--snap:cubic-bezier(.18,.95,.25,1.08)}
-.stage *{box-sizing:border-box}
-:where(button,input){font:inherit;color:inherit;letter-spacing:inherit;text-align:inherit;background:none;cursor:pointer;border:0;padding:0;margin:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.stage button:focus-visible,.stage input:focus-visible{outline:2px solid #258bff;outline-offset:1px;box-shadow:0 0 0 4px #fff;z-index:20}
-button{position:relative}
-.stage button:active{opacity:.8}
-img,video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.stage svg{vertical-align:middle;flex:none}
-:where(h1,p){margin:0;font-weight:inherit;position:absolute;letter-spacing:-.052em;line-height:1}
-main,.shade,nav,header,footer{position:absolute}
-main,.shade{inset:0}
-main{overflow:clip;isolation:isolate}
-main>img{position:absolute;inset:0}
-header,footer{display:flex;align-items:center;justify-content:space-between}
-nav{z-index:3;inset:0}
-header{z-index:4}
-.shade{background:#07070d;opacity:0;transition:opacity .42s;pointer-events:none;z-index:2}
-.open .shade{opacity:.55;pointer-events:auto}
-/* Let the wider label size the control. Both states share one icon position. */
-.stage .toggle{position:absolute;z-index:6;white-space:nowrap;display:grid}
-.toggle>span{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:5px;transition:opacity .2s}
-.toggle i{font-style:normal;flex:none}
-.toggle .opened,.open .toggle .closed{opacity:0}
-.open .toggle .opened{opacity:1}
-.round-toggle>span{justify-content:flex-end;gap:var(--label-gap)}
-.round-toggle>span>i,.round-toggle:before{width:var(--diameter);height:var(--diameter);border-radius:50%;display:grid;place-items:center}
-.round-toggle:before{content:"";grid-area:1/1;place-self:center end;z-index:-1;background:var(--disc);transition:background-color .32s}
-.open .round-toggle:before{background:var(--accent)}
-.round-toggle .opened svg{rotate:-90deg;transition:rotate .5s var(--out)}
-.open .round-toggle .opened svg{rotate:0deg}
-.toggle:after{content:"";position:absolute;inset:-5px;min-width:22px;min-height:22px}
-.burger{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;width:10px;height:4px;--stroke:.72}
-.burger:before,.burger:after,.burger>b{content:"";background:currentColor;display:block;width:100%;height:1px;transform:scaleY(var(--stroke))}
-.triple{height:6px;--stroke:.55}
-.bars-toggle .burger{position:relative;--offset:1.5px}
-.bars-toggle .burger:before,.bars-toggle .burger:after{position:absolute;top:50%;transition:rotate .28s var(--out),translate .23s var(--out)}
-.bars-toggle .burger:before{translate:0 calc(-50% - var(--offset))}
-.bars-toggle .burger:after{translate:0 calc(-50% + var(--offset))}
-.open .bars-toggle .burger:before{translate:0 -50%;rotate:45deg}
-.open .bars-toggle .burger:after{translate:0 -50%;rotate:-45deg}
-.row{display:flex;overflow:clip;align-items:center}
-.row button{transform:translateY(110%);transition:transform .3s var(--out),opacity .25s,color .25s}
-.open .row button{transform:none;transition-duration:.5s,.22s,.22s;transition-delay:calc(var(--wait, .14s) + var(--i)*var(--step, .045s)),0s,0s}
-.row button:is(:hover,:focus-visible){opacity:.56}
-.row:focus-within{overflow:visible}
-.photo-card{overflow:hidden;border-radius:5px;color:white}
-.photo-card img{transition:transform .65s var(--out)}
-.photo-card:hover img{transform:scale(1.05)}
-.photo-card span{position:absolute;left:7px;top:7px;color:white;text-shadow:0 1px 5px #1119}
-.photo-card i{position:absolute;bottom:7px;right:7px;border-radius:50%;background:white;width:21px;height:21px;color:#131313;display:grid;place-items:center}
-.socials{display:flex;gap:4px;align-items:center}
-.socials button{display:grid;place-items:center;height:21px;width:21px;border-radius:50%;background:#eeede9;color:#171726;font-size:9px}
-.camera{display:grid;place-items:center;border-radius:27%;width:8px;height:8px;border:1px solid}
-.camera:after{content:"";width:3px;height:3px;border-radius:50%;border:1px solid}
-output{position:absolute;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);background:#17171df0;box-shadow:0 3px 20px #0002;color:white;padding:9px 16px;border-radius:30px;font-size:12px;pointer-events:none;overflow-wrap:anywhere}
-.mobile{font-size:12px}
-.mobile .toggle:after{min-width:36px;min-height:36px}
-.mobile .burger{width:15px;height:7px;--stroke:1}
-.mobile .triple{height:11px}
-.mobile .bars-toggle .burger{--offset:3px}
-.mobile .toggle svg{width:16px;height:16px}
-.mobile .socials button{height:32px;width:32px;font-size:13px}
-.mobile .camera{width:13px;height:13px}
-@media(prefers-reduced-motion:reduce){.stage,.stage *,.stage *::before,.stage *::after{transition:none!important;animation:none!important}}
-.stage.still *{animation-play-state:paused!important}
-:host([data-reduced-motion=true]) .stage,:host([data-reduced-motion=true]) .stage *,:host([data-reduced-motion=true]) .stage *::before,:host([data-reduced-motion=true]) .stage *::after{transition:none!important;animation:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.nav-fit{position:absolute;left:50%;top:50%;width:660px;height:350px;margin-left:-330px;margin-top:-175px;transform-origin:center center}
+.stage{position:relative;width:660px;height:350px;overflow:hidden;isolation:isolate;border-radius:0;box-shadow:0 0 0 1px rgba(20,25,50,.05);--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.3,1.55,.45,1)}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid #6366f1;outline-offset:3px}
+a{color:inherit;text-decoration:none}
+.lbl-open{display:none}
+.open .lbl-open{display:inline}
+.open .lbl-closed{display:none}
 
-.stage{color:#f6f6ed;background:#11120d}
-main,nav{transition:transform .61s cubic-bezier(.54,.02,.23,1)}
-main>img{object-position:50% 100%}
-main:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#1714110d,#0c191e3d);transition:background .55s;pointer-events:none}
-main h1,main i,main button{z-index:1}
-main h1{font-size:31px;left:6px;bottom:31px;line-height:.97}
-main i{transition:opacity .3s;position:absolute;right:23px;top:41%;height:18%;width:1px;background:#fbff8591}
-.open main{transform:translateX(-50%)}
-.open main i{opacity:0}
-.open main:after{background:#08080aa8}
-header{top:6px;left:6px;right:6px;letter-spacing:0;font-size:6.5px;text-shadow:0 1px 3px black}
-.toggle{right:0;top:0}
-.toggle>span{justify-content:flex-end;gap:4px;transition-duration:.12s}
-.sight{width:1.08em;aspect-ratio:1;display:grid;place-items:center;transition:rotate .4s var(--out)}
-.sight:before,.sight:after{content:"";grid-area:1/1;width:100%;height:13%;background:linear-gradient(to right,currentColor 30%,transparent 30% 70%,currentColor 70%)}
-.sight:after{rotate:90deg}
-.open .sight{rotate:45deg}
-.chip{color:#151607;background:#effc68;clip-path:polygon(0 0,100% 0,100% 70%,92% 100%,0 100%);padding:6px 9px;text-transform:uppercase;font:5.6px monospace;letter-spacing:0}
-main .chip{position:absolute;left:6px;bottom:6px}
-nav{background:#11120d;left:50%;transform:translateX(100%);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-left:12.5%;border-left:1px solid #ffffff12}
-.open nav{transform:none}
-.links{font-size:32px;letter-spacing:-.045em;line-height:1.18;--wait:.22s;--step:.108s}
-.links .row{margin-left:-15px;padding-left:15px}
-.links button:before{content:"";position:absolute;top:49%;left:-12px;width:3px;height:3px;background:currentColor;border-radius:50%;opacity:0}
-.links:not(:has(button:is(:hover,:focus-visible))) .row:first-child button,.links button:is(:hover,:focus-visible){color:#effc68;opacity:1}
-.links button:is(:hover,:focus-visible):before{opacity:1}
-.minor{font:6px/1.7 monospace;text-transform:uppercase;margin:20px 0}
-.minor button{text-transform:inherit}
-footer{bottom:6px;left:6px;right:6px;font:5px monospace;color:#999}
-.mobile header{top:16px;inset-inline:14px;font-size:12px}
-.mobile main h1{left:14px;bottom:85px;font-size:35px}
-.mobile .chip{font-size:11px;padding:12px 15px}
-.mobile main .chip{left:14px;bottom:24px}
-.mobile nav{left:15%;padding-left:13%}
-.mobile.open main{transform:translateX(-85%)}
-.mobile .links{font-size:37px;line-height:1.3}
-.mobile .minor{font-size:11px;line-height:2}
-.mobile footer{font-size:9px;inset-inline:12px;bottom:12px}
+
+.stage{background:#0d101b;color:#fff}
+.left-nav{position:absolute;left:0;top:0;bottom:0;width:280px;padding:84px 34px 26px;display:flex;flex-direction:column}
+.left-nav .lbl{font-size:11px;letter-spacing:.2em;color:#94a3b8;margin-bottom:16px}
+.left-nav a{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;padding:6px 0;color:#fff;transform:translateY(110%);opacity:0;transition:transform .5s var(--ease),opacity .4s,color .2s}
+.left-nav .wrap{overflow:hidden}
+.left-nav a:hover{color:#818cf8}
+.open .left-nav a{transform:translateY(0);opacity:1}
+.open .left-nav .wrap:nth-child(2) a{transition-delay:.04s}
+.left-nav .foot{margin-top:auto;font-size:11px;color:#64748b;line-height:1.8}
+.page{position:absolute;inset:0;background:#fff;color:#141824;z-index:5;transition:transform .62s var(--ease),border-radius .5s;box-shadow:-20px 0 60px rgba(0,0,0,.25);overflow:hidden}
+.open .page{transform:translateX(62%) scale(.94);border-radius:22px}
+.page-hero{position:absolute;inset:0;padding:88px 36px 20px;background:linear-gradient(135deg,#f8fafc,#eef2ff)}
+.page-hero h1{font-size:40px;line-height:1.06;margin:0 0 12px;letter-spacing:-.04em}
+.page-hero p{font-size:13px;color:#5b6278;max-width:330px;line-height:1.6}
+.header{position:absolute;left:28px;right:28px;top:24px;z-index:20;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;letter-spacing:.08em;font-size:15px}
+.toggle{background:#141824;color:#fff;padding:10px 20px;border-radius:999px;font-size:12px;font-weight:600}
 
 </style>
 </head>
 <body>
-<div class="nav-shell"><div class="stage">
-    <main><img data-media="coast" src="../nav/coast.webp" alt="" draggable="false"><h1>From water<br>to workshop.</h1><i></i><button class="chip" data-action="Explore Origin" aria-label="Explore Origin"><span data-copy>Explore Origin</span></button></main>
-    <header>MODUBOX<button class="toggle " aria-controls="drawer" aria-expanded="false" aria-label="Open menu"><span class="closed">Menu<i class="sight"></i></span><span class="opened">Close<i class="sight"></i></span></button></header>
-    <nav id="drawer">
-      <div class="links"><div class="row" style="--i:0"><button class="" data-action="Origin" aria-label="Origin"><span data-copy>Origin</span></button></div><div class="row" style="--i:1"><button class="" data-action="Team" aria-label="Team"><span data-copy>Team</span></button></div><div class="row" style="--i:2"><button class="" data-action="Partners" aria-label="Partners"><span data-copy>Partners</span></button></div><div class="row" style="--i:3"><button class="" data-action="Contact" aria-label="Contact"><span data-copy>Contact</span></button></div><div class="row" style="--i:4"><button class="" data-action="Careers" aria-label="Careers"><span data-copy>Careers</span></button></div></div>
-      <div class="minor"><div class="row" style="--i:0"><button class="" data-action="Instagram" aria-label="Instagram"><span data-copy>Instagram</span></button></div><div class="row" style="--i:1"><button class="" data-action="LinkedIn" aria-label="LinkedIn"><span data-copy>LinkedIn</span></button></div></div>
-      <button class="chip" data-action="Modubox Leathers" aria-label="Modubox Leathers"><span data-copy>Modubox Leathers</span></button>
-      <footer>©2025 MODUBOX <span>MIAMI, FL</span></footer>
-    </nav></div></div>
+<div class="nav-fit"><div class="stage" id="stage"><nav class="left-nav"><div class="lbl">NAVIGATION</div><div class="wrap"><a href="#">工作台</a></div><div class="wrap"><a href="#">项目库</a></div><div class="wrap"><a href="#">动态</a></div><div class="wrap"><a href="#">设置</a></div><div class="foot">hello@forge.design<br>© 2026 Forge Studio</div></nav><div class="page"><div class="page-hero"><div style="font-size:11px;font-weight:700;letter-spacing:.16em;color:#4f46e5;margin-bottom:10px">SIDE PUSH</div><h1>The whole page moves aside.</h1><p>点击右上角黑色胶囊，整页向右推开，左侧露出深色菜单。</p></div></div><header class="header"><div class="brand">FORGE</div><button class="toggle" aria-expanded="false"><span class="lbl-closed">Menu ≡</span><span class="lbl-open">Close ✕</span></button></header></div></div>
 <script>
 (function(){
-  const stage = document.querySelector('.stage');
-  const shell = document.querySelector('.nav-shell');
+  var stage = document.querySelector('.stage');
+  var fitBox = document.querySelector('.nav-fit');
+  var toggles = Array.from(stage.querySelectorAll('.toggle'));
   function fit(){
-    const w = shell.clientWidth, h = shell.clientHeight;
-    if (!w || !h) return;
-    const narrow = w / h < 1.12 || (w < 560 && h >= 400);
-    const zoom = narrow ? Math.min(w / 375, h / 553) : Math.min(w / 660, h / 350);
-    stage.classList.toggle('mobile', narrow);
-    stage.style.width = (w / zoom) + 'px';
-    stage.style.height = (h / zoom) + 'px';
-    stage.style.transform = 'scale(' + zoom + ')';
+    var s = Math.min(window.innerWidth / 660, window.innerHeight / 350);
+    fitBox.style.transform = 'scale(' + s + ')';
   }
-  new ResizeObserver(fit).observe(shell); fit();
-  const toggle = stage.querySelector('.toggle');
-  let open = false;
   function setOpen(v){
-    open = !!v;
-    stage.classList.toggle('open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    if (!open) stage.removeAttribute('data-hover');
+    var on = !!v;
+    stage.classList.toggle('open', on);
+    toggles.forEach(function(t){ t.setAttribute('aria-expanded', String(on)); });
   }
-  window.__navSetOpen = setOpen;
-  stage.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (btn === toggle) { e.stopPropagation(); setOpen(!open); return; }
-    if (btn && btn.dataset.action) { setOpen(false); return; }
-    if (open && !e.target.closest('nav')) setOpen(false);
+  function isOpen(){ return stage.classList.contains('open'); }
+  stage.addEventListener('click', function(e){
+    var t = e.target.closest('.toggle');
+    if (t) { e.stopPropagation(); setOpen(!isOpen()); return; }
+    if (e.target.closest('[data-close]') || e.target.closest('.backdrop')) { setOpen(false); return; }
+    if (e.target.closest('nav a, .drawer a, .links a, .top-links a, .grid a, .chips a, .pill-list a')) { setOpen(false); return; }
+    if (isOpen() && (e.target.closest('.page') || e.target.closest('.hero'))) { setOpen(false); }
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { setOpen(false); toggle.focus({ preventScroll: true }); } });
-  // 悬停切换（斜切导航的影像、回弹导航的故事图）
-  stage.querySelectorAll('.links button').forEach((btn, i) => {
-    btn.addEventListener('pointerenter', () => { stage.dataset.hover = String(i); });
-    btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) stage.dataset.hover = String(i); });
-  });
-  const nav = stage.querySelector('nav');
-  if (nav) nav.addEventListener('pointerleave', () => { stage.removeAttribute('data-hover'); });
-  // 视频：进入视口再播放
-  const video = stage.querySelector('video');
-  if (video) {
-    video.muted = true;
-    const play = () => { video.classList.add('playing'); video.play().catch(() => {}); };
-    if (video.readyState >= 2) play(); else video.addEventListener('loadeddata', play, { once: true });
-    new IntersectionObserver(([en]) => { if (en.isIntersecting) video.play().catch(() => {}); else video.pause(); }).observe(stage);
-  }
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { if (isOpen()) setOpen(false); else if (window.parent !== window) window.parent.postMessage('modubox-escape', '*'); } });
+  if (new URLSearchParams(location.search).get('open') === '1') setTimeout(function(){ setOpen(true); }, 80);
+  window.addEventListener('resize', fit);
+  window.__navSetOpen = function(v){ setOpen(v); };
+  fit();
 })();
 </script>
 </body>

@@ -66,13 +66,18 @@
   const CAT_ORDER = Object.keys(CAT_META);
   const catZh = (key) => (CAT_META[key] ? CAT_META[key][0] : key);
 
-  // 本站已做实机的组件 —— 点卡片直接滚到对应演示
-  const DEMO_SLUGS = {
-    'country-menu': '#country',
-    'nav-morphing-menu': '#navs', 'nav-bouncy-bar': '#navs', 'nav-layered-drawer': '#navs', 'nav-side-push': '#navs',
-    'nav-bottom-bar': '#navs', 'nav-serif-drawer': '#navs', 'nav-diagonal-slide': '#navs', 'nav-expanding-pill': '#navs',
-    'nav-page-drop': '#navs', 'nav-push-down-drawer': '#navs',
-  };
+  // 在页面下方还有完整大舞台的组件，可在弹窗里一键跳过去
+  const FEATURED_ANCHORS = { 'country-menu': '#country' };
+  for (const ns of ['morphing-menu','bouncy-bar','layered-drawer','side-push','bottom-bar','serif-drawer','diagonal-slide','expanding-pill','page-drop','push-down-drawer']) {
+    FEATURED_ANCHORS['nav-' + ns] = '#navs';
+  }
+
+  function demoFrameUrl(slug) {
+    if (slug === 'country-menu') return 'country-menu.html?preview=1';
+    if (slug.startsWith('nav-')) return 'assets/nav/' + encodeURIComponent(slug) + '.html?open=1';
+    return 'demos/' + encodeURIComponent(slug) + '.html';
+  }
+  function standaloneUrl(slug) { return 'demos/' + encodeURIComponent(slug) + '.html'; }
 
   const state = { items: [], view: 'grid', cat: 'all', q: '', categories: [] };
 
@@ -101,11 +106,11 @@
     $('#empty').hidden = list.length > 0;
 
     lib.innerHTML = list.map((it) => {
-      const fw = it.frameworks.length >= 6 ? '6 框架' : it.frameworks.join(' / ');
-      const hasDemo = !!DEMO_SLUGS[it.slug];
+      const fw = it.slug === 'country-menu' ? '6 框架' : '原生 JS';
+      const href = standaloneUrl(it.slug);
       return `
-      <a class="card" href="${hasDemo ? DEMO_SLUGS[it.slug] : '#library'}" data-slug="${esc(it.slug)}" data-demo="${hasDemo ? '1' : '0'}" ${it.slug === 'country-menu' ? 'aria-label="地标语言切换菜单（本页有实机）"' : ''}>
-        <div class="thumb"><img loading="lazy" src="${esc(it.thumb)}" alt="" width="480" height="360"><span class="badge">${esc(catZh(it.category))}${hasDemo ? ' · 有实机' : ''}</span></div>
+      <a class="card" href="${esc(href)}" data-slug="${esc(it.slug)}" aria-label="${esc(it.name.zh)}：点击打开实时交互演示">
+        <div class="thumb"><img loading="lazy" src="${esc(it.thumb)}" alt="" width="480" height="360"><span class="badge">${esc(catZh(it.category))} · 可交互</span></div>
         <div class="info">
           <p class="name"><span class="zh">${esc(it.name.zh)}</span><span class="en">${esc(it.name.en)}</span><span class="fw">${esc(fw)}</span><code class="slug">${esc(it.slug)}</code></p>
           <p class="text">${esc(it.description.zh)}</p>
@@ -114,41 +119,55 @@
     }).join('');
   }
 
-  /* ---- 组件详情弹窗（还没有站内实机的组件） ---- */
   function componentPrompt(it) {
-    const fw = (it.frameworks || []).join(' / ');
-    const acts = (it.interactions || []).join(' / ');
+    const url = location.origin && location.protocol !== 'file:' ? location.origin + '/' + demoFrameUrl(it.slug) : ('demos/' + it.slug + '.html');
     return [
-      `请参考 ModuBox 组件库中「${it.name.zh}」（${it.name.en} / ${it.slug}）的交互，用我的框架实现一份。`,
+      `请帮我实现 ModuBox 组件库中的「${it.name.zh}」（${it.name.en} / ${it.slug}），做成可直接运行的前端组件。`,
       '',
-      `一句话描述：${it.description.zh}`,
+      `交互说明：${it.description.zh}`,
       `英文描述：${it.description.en}`,
       `分类：${catZh(it.category)}（${it.category}）`,
-      `可用框架：${fw}`,
-      `交互关键词：${acts}`,
+      `交互关键词：${(it.interactions || []).join(' / ') || 'click'}`,
+      `参考演示地址：${url}`,
       '',
-      '要求：只保留核心交互，支持键盘操作，尊重 prefers-reduced-motion；给出可直接运行的最小示例。',
+      '要求：支持键盘操作与 prefers-reduced-motion；给出 HTML/CSS/JS 最小可运行实现，或按我指定的框架（React / Vue / Svelte / Solid / Preact / Vanilla）封装。',
     ].join('\n');
   }
 
   let compDialogReady = false;
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { const d = $('#comp-dialog'); if (d && d.open) { e.preventDefault(); d.close(); } }
+  });
+  window.addEventListener('message', (e) => {
+    if (e.data === 'modubox-escape') { const d = $('#comp-dialog'); if (d && d.open) d.close(); }
+  });
+
   function showCompDialog(it) {
     const dialog = $('#comp-dialog');
     if (!dialog || !it) return;
-    $('#comp-kicker').textContent = '组件详情 · ' + catZh(it.category);
+    const frame = $('#comp-frame');
+    const src = demoFrameUrl(it.slug);
+    $('#comp-kicker').textContent = '实时交互演示 · ' + catZh(it.category);
     $('#comp-title').textContent = it.name.zh;
     $('#comp-en').textContent = it.name.en + ' · ' + it.slug;
     $('#comp-desc').textContent = it.description.zh;
-    $('#comp-cat').textContent = catZh(it.category) + ' / ' + it.category;
-    $('#comp-fw').textContent = it.frameworks.length >= 6 ? '六种框架' : it.frameworks.join(' / ');
-    $('#comp-act').textContent = (it.interactions || []).join(' · ') || '—';
-    $('#comp-note').textContent = '这个组件在本站还没有实机演示，先收录目录与封面；可以复制提示词，让 AI 按描述做一份。';
-    dialog._item = it;
+    $('#comp-cat').textContent = catZh(it.category);
+    $('#comp-fw').textContent = it.slug === 'country-menu' ? 'Vanilla + 六框架封装' : '原生 JavaScript 自研实现';
+    $('#comp-act').textContent = '交互：' + ((it.interactions || []).slice(0, 5).join(' · ') || 'click');
+    $('#comp-open').setAttribute('href', standaloneUrl(it.slug));
+    const jump = $('#comp-jump');
+    const anchor = FEATURED_ANCHORS[it.slug];
+    jump.hidden = !anchor;
+    if (anchor) jump.setAttribute('href', anchor);
+
+    dialog._src = src;
+    frame.setAttribute('src', src);
     if (!compDialogReady) {
       compDialogReady = true;
       dialog.querySelectorAll('[data-comp-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
       dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
-      $$('#comp-dialog')[0]?.addEventListener('close', () => {});
+      dialog.addEventListener('close', () => { frame.setAttribute('src', 'about:blank'); });
+      $('#comp-replay').addEventListener('click', () => { frame.setAttribute('src', 'about:blank'); setTimeout(() => frame.setAttribute('src', dialog._src || src), 30); });
       $('#comp-copy').addEventListener('click', async () => {
         const btn = $('#comp-copy'); const label = btn.textContent;
         const ok = await copyText(componentPrompt(dialog._item || {}));
@@ -156,6 +175,7 @@
         setTimeout(() => { btn.textContent = label; }, 1500);
       });
     }
+    dialog._item = it;
     if (typeof dialog.showModal === 'function') { if (!dialog.open) dialog.showModal(); }
     else dialog.setAttribute('open', '');
   }
@@ -206,10 +226,10 @@
       if (e.key === '/' && document.activeElement !== q && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); }
     });
 
-    // 点击卡片：有实机的直接滚到演示；其余弹出详情（可复制提示词）
+    // 点击任意卡片打开实时演示弹窗；Ctrl/Cmd 点击则原生在新标签打开独立页
     lib.addEventListener('click', (e) => {
       const a = e.target.closest('.card'); if (!a) return;
-      if (a.dataset.demo === '1') return; // 交给 href 锚点滚动
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       const it = state.items.find((x) => x.slug === a.dataset.slug);
       if (it) showCompDialog(it);
@@ -455,9 +475,9 @@
       { name: 'country-menu/country-menu.html', data: enc.encode((await fetchText('country-menu.html')).replace(/\?v=[\w]+/g, '')) },
       { name: 'country-menu/country-menu.css', data: enc.encode(await fetchText('country-menu.css')) },
       { name: 'country-menu/country-menu.js', data: enc.encode(await fetchText('country-menu.js')) },
-      { name: 'country-menu/assets/country-lands.json', data: enc.encode(await fetchText('assets/country-lands.json')) },
+      { name: 'country-menu/assets/country-lands.json', data: enc.encode(JSON.stringify(window.COUNTRY_LANDS || {})) },
       { name: 'country-menu/assets/country-lands-data.js', data: enc.encode(await fetchText('assets/country-lands-data.js')) },
-      { name: 'country-menu/assets/fw-snippets.json', data: enc.encode(await fetchText('assets/fw-snippets.json')) },
+      { name: 'country-menu/assets/fw-snippets.json', data: enc.encode(JSON.stringify(window.__FW_SNIPPETS || {}, null, 2)) },
       { name: 'country-menu/PROMPT.md', data: enc.encode(CM_PROMPT) },
     ];
     return makeZip(files);
