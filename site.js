@@ -342,17 +342,18 @@
      5. 十种导航
      ------------------------------------------------------------------------- */
   const NAVS = [
-    { slug: 'morphing-menu', zh: '双栏变形菜单', en: 'Morphing Menu', file: 'nav-morphing-menu', note: '点右上角菜单：左侧圆形“眼睛”放大变形，右栏滑入白色面板；菜单项里还有一层 Collections 子面板。' },
-    { slug: 'bouncy-bar', zh: '回弹导航条', en: 'Bouncy Bar', file: 'nav-bouncy-bar', note: '点顶部居中的导航条：它像胶囊一样回弹展开，露出五条链接；悬停「Our story」时右侧的照片会切换。' },
-    { slug: 'layered-drawer', zh: '叠色下拉导航', en: 'Layered Drawer', file: 'nav-layered-drawer', note: '点左上角菜单：五条蓝色色带依次从导航条下面落下铺满全屏，再展开分组链接。' },
-    { slug: 'side-push', zh: '侧推导航', en: 'Side Push', file: 'nav-side-push', note: '点右上角 Menu：整页向右推开，左侧露出黑色菜单，链接逐条从下往上顶出来。' },
-    { slug: 'bottom-bar', zh: '底部伸展菜单', en: 'Bottom Bar', file: 'nav-bottom-bar', note: '点底部中间的圆点：一条窄条向上展开成浅色托盘，里面有主链接、次要链接和下载按钮。' },
-    { slug: 'serif-drawer', zh: '衬线侧抽屉', en: 'Serif Drawer', file: 'nav-serif-drawer', note: '点左上角 Menu：山景照片失焦变暗，衬线字体的链接一条条浮现，底部还有客服与政策入口。' },
-    { slug: 'diagonal-slide', zh: '斜切导航', en: 'Diagonal Slide', file: 'nav-diagonal-slide', note: '点右上角 Menu：深色菜单斜切着滑入，右侧链接悬停时左侧换一张作品图。' },
-    { slug: 'expanding-pill', zh: '胶囊展开导航', en: 'Expanding Pill', file: 'nav-expanding-pill', note: '点顶部胶囊：它自己向下拉伸成一张竖向抽屉菜单，圆心附近的书包图片跟着退到两侧。' },
-    { slug: 'page-drop', zh: '整页下沉导航', en: 'Page Drop', file: 'nav-page-drop', note: '点顶部「Our Selection」：整张首页缩小沉到底部，露出四张房源卡片；再点缩小的页面回到原样。' },
-    { slug: 'push-down-drawer', zh: '下推式抽屉', en: 'Push-Down Drawer', file: 'nav-push-down-drawer', note: '点右上角按钮：黑色抽屉从顶部向下压出来，主视觉图被整体推低，三列链接 + 语言切换。' },
+    { slug: 'morphing-menu', zh: '双栏变形菜单', en: 'Morphing Menu', file: 'nav-morphing-menu', note: '点右上角深色圆钮：左侧面板拉伸变形，右侧滑入白色导航栏，几何色球同步放大浮现。' },
+    { slug: 'bouncy-bar', zh: '回弹导航条', en: 'Bouncy Bar', file: 'nav-bouncy-bar', note: '点顶部胶囊上的「菜单」：胶囊带着弹簧手感舒展成圆角面板，露出四条链接与底部行动区。' },
+    { slug: 'layered-drawer', zh: '叠色下拉导航', en: 'Layered Drawer', file: 'nav-layered-drawer', note: '点「打开抽屉」：紫、粉两层背板先后错开落下，白色主菜单随后落定，右侧列出快速入口。' },
+    { slug: 'side-push', zh: '侧推导航', en: 'Side Push', file: 'nav-side-push', note: '点右上角 Menu 胶囊：整页内容向右推开并略微缩放，左侧露出深色菜单栏与邮箱入口。' },
+    { slug: 'bottom-bar', zh: '底部伸展菜单', en: 'Bottom Bar', file: 'nav-bottom-bar', note: '点底部居中的深蓝色胶囊：一条窄条带着回弹向上展开成浅色托盘，内含导航链接与下载按钮。' },
+    { slug: 'serif-drawer', zh: '衬线侧抽屉', en: 'Serif Drawer', file: 'nav-serif-drawer', note: '点左侧 Sommaire：奶油色抽屉滑入，斜体衬线字与大号序号 01–04 依次浮现，自带巴黎街区装饰纹理。' },
+    { slug: 'diagonal-slide', zh: '斜切导航', en: 'Diagonal Slide', file: 'nav-diagonal-slide', note: '点右上角橙色按钮：橙色斜切色块从左侧切入铺满屏幕，内部文字反向倾斜保持水平。' },
+    { slug: 'expanding-pill', zh: '胶囊展开导航', en: 'Expanding Pill', file: 'nav-expanding-pill', note: '点顶部胶囊：不用额外浮层，胶囊自己变宽、变高长成一张圆角菜单，链接逐条浮现。' },
+    { slug: 'page-drop', zh: '整页下沉导航', en: 'Page Drop', file: 'nav-page-drop', note: '点右上角按钮：整张白色页面带透视角度下沉缩小，露出上方的深色导航面板；再点收起恢复原位。' },
+    { slug: 'push-down-drawer', zh: '下推式抽屉', en: 'Push-Down Drawer', file: 'nav-push-down-drawer', note: '点右上角「菜单」：白色抽屉从顶部向下压出来，深色主视觉被整体往下推并缩小，内含三列链接与中英切换。' },
   ];
+
 
   function initNavs() {
     const grid = $('#navs-grid');
