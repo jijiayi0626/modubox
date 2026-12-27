@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>左侧滑出侧边栏 · Sidebar Drawer</title>
+<meta name="description" content="从左往右弹出的侧边栏：遮罩、焦点陷阱、搜索过滤、分组折叠、主题切换、左边缘右滑手势。">
+<link rel="stylesheet" href="sidebar.css">
+<style>
+  :root { --ink: #101012; --muted: #6b6b70; --line: #e9e9e6; --soft: #f6f6f4; --paper: #fbfbf9; --accent: #d7ff3f; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif; -webkit-font-smoothing: antialiased; }
+  html.demo-dark body { background: #0f0f11; color: #f2f2f3; }
+  a { color: inherit; }
+
+  .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: saturate(1.5) blur(12px); -webkit-backdrop-filter: saturate(1.5) blur(12px); border-bottom: 1px solid var(--line); }
+  html.demo-dark .top { background: rgba(15,15,17,.82); border-color: #26262a; }
+  .top .crumb { font: 12px/1 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); letter-spacing: .02em; }
+  .top .sp { flex: 1; }
+  .top .tag { font: 11px/1 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 9px; }
+
+  .open-btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 7px 14px 7px 11px; font: inherit; font-size: 13.5px; cursor: pointer; transition: background .15s, transform .15s; }
+  .open-btn:hover { background: var(--soft); }
+  .open-btn:active { transform: scale(.97); }
+  .open-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+  html.demo-dark .open-btn { background: #1a1a1d; color: #f2f2f3; border-color: #2c2c30; }
+  .open-btn .count { font: 11px/1 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); background: var(--soft); border-radius: 999px; padding: 3px 6px; }
+  html.demo-dark .open-btn .count { background: #26262a; }
+
+  .page { max-width: 760px; margin: 0 auto; padding: 30px 22px 48px; }
+  .page .kicker { font: 600 11px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  .page h1 { margin: 0; font-size: clamp(26px, 4.6vw, 40px); line-height: 1.12; letter-spacing: -.04em; font-weight: 620; }
+  .page .lead { margin: 12px 0 0; color: var(--muted); font-size: 15px; line-height: 1.75; max-width: 600px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 0; padding: 0; list-style: none; }
+  .chips li { font-size: 12.5px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: #3c3c42; background: #fff; }
+  html.demo-dark .chips li { background: #1a1a1d; border-color: #2c2c30; color: #c9c9cf; }
+  .steps { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 10px; counter-reset: s; }
+  .steps li { position: relative; padding: 14px 16px 14px 48px; border: 1px solid var(--line); border-radius: 14px; background: #fff; font-size: 14px; line-height: 1.65; color: #33333a; }
+  html.demo-dark .steps li { background: #17171a; border-color: #2a2a2e; color: #d3d3d9; }
+  .steps li::before { counter-increment: s; content: counter(s); position: absolute; left: 14px; top: 14px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font: 600 11px/22px ui-monospace, Menlo, Consolas, monospace; text-align: center; }
+  html.demo-dark .steps li::before { background: var(--accent); color: #111; }
+  .steps b { font-weight: 600; }
+  .steps code, .page code { font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; background: #efefec; border-radius: 5px; padding: 1px 5px; }
+  html.demo-dark .steps code, html.demo-dark .page code { background: #26262a; }
+  .api { margin-top: 22px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+  html.demo-dark .api { background: #17171a; border-color: #2a2a2e; }
+  .api table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .api th, .api td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+  .api tr:last-child td { border-bottom: 0; }
+  .api th { font: 600 10.5px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  html.demo-dark .api td { border-color: #2a2a2e; }
+  .hint { margin-top: 16px; font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- 顶部栏 -->
+<header class="top">
+  <button type="button" class="open-btn" data-msb-open="demo" aria-haspopup="dialog" aria-controls="demo-sidebar">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h8"/></svg>
+    打开侧边栏
+  </button>
+  <span class="crumb">文档 / 实用组件 / 侧边栏</span>
+  <span class="sp"></span>
+  <span class="tag">从左往右弹出</span>
+</header>
+
+<main class="page" id="demo-main">
+  <p class="kicker">Utility · 实用组件</p>
+  <h1>左侧滑出侧边栏</h1>
+  <p class="lead">只做左侧、从左往右弹出的一种：<code>translateX(-104%) → 0</code>，带遮罩与轻微的错峰入场。适合文档目录、后台导航、筛选面板——日常页面里用得最多的一类。</p>
+  <ul class="chips">
+    <li>点击遮罩 / ESC 关闭</li>
+    <li>焦点陷阱 + 关闭后归还焦点</li>
+    <li>搜索过滤 + 回车直达</li>
+    <li>分组折叠</li>
+    <li>深浅主题</li>
+    <li>左边缘右滑拉出</li>
+    <li>尊重 reduced-motion</li>
+  </ul>
+
+  <ol class="steps">
+    <li>点左上角 <b>「打开侧边栏」</b>，或从屏幕最左边缘 24px 内向右轻扫——面板从左往右滑出。</li>
+    <li>在面板顶部搜一个词（比如「玻璃」），列表即时过滤；回车跳到第一条。</li>
+    <li>点 <b>「深色」</b> 切换面板主题；按 <b>Esc</b> 或点遮罩收起，焦点回到触发按钮。</li>
+    <li>面板里的分组是可折叠的，链接带 <code>aria-current</code> 高亮当前页。</li>
+  </ol>
+
+  <div class="api">
+    <table>
+      <thead><tr><th>属性 / 接口</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>data-msb="name"</code></td><td>标记 <code>&lt;aside class="msb"&gt;</code>，名字用于配对触发器</td></tr>
+        <tr><td><code>data-msb-open="name"</code></td><td>任意按钮：点击打开 / 收起</td></tr>
+        <tr><td><code>data-msb-close</code></td><td>面板内的关闭按钮</td></tr>
+        <tr><td><code>panel.__msb.open()</code></td><td>脚本接口：<code>open / close / toggle</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">提示：本页也可以带 <code>?open=1</code> 直接展开；或把这段结构复制到自己的页面，只需要 <code>sidebar.css</code> + <code>sidebar.js</code> 两个文件。</p>
+</main>
+
+<!-- 侧边栏 -->
+<aside class="msb" id="demo-sidebar" data-msb="demo" role="dialog" aria-modal="true" aria-label="站点导航" tabindex="-1">
+  <div class="msb-head">
+    <a class="msb-brand" href="#demo-main"><span class="msb-logo" aria-hidden="true"></span>ModuBox</a>
+    <span class="msb-tag">目录</span>
+    <button type="button" class="msb-close" data-msb-close="demo" aria-label="关闭侧边栏">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9"/></svg>
+    </button>
+  </div>
+
+  <label class="msb-search">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.4"/><path d="M10.4 10.4 14 14"/></svg>
+    <input type="search" data-msb-search placeholder="搜索导航…" aria-label="搜索导航" autocomplete="off" data-msb-initial-focus>
+    <kbd>/</kbd>
+  </label>
+
+  <div class="msb-body">
+    <div class="msb-group is-open">
+      <button type="button" class="msb-group-btn" aria-expanded="true">开始使用
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg>
+      </button>
+      <ul>
+        <li class="msb-item" style="--i:0"><a href="#demo-main" aria-current="true"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.2 6.3 11.4 13 4.6"/></svg>侧边栏 Sidebar<span class="msb-hint">当前</span></a></li>
+        <li class="msb-item" style="--i:1"><a href="#demo-main"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>快速开始</a></li>
+        <li class="msb-item" style="--i:2"><a href="#demo-main"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h7"/></svg>安装与引入</a></li>
+      </ul>
+    </div>
+
+    <div class="msb-group is-open">
+      <button type="button" class="msb-group-btn" aria-expanded="true">实用组件
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg>
+      </button>
+      <ul>
+        <li class="msb-item" style="--i:3"><a href="#demo-main"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="M5.5 3v10"/></svg>左侧滑出侧边栏</a></li>
+        <li class="msb-item" style="--i:4"><a href="#demo-main"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7M5 6.8 8 9.8l3-3M3 13h10"/></svg>通知 Toast</a></li>
+        <li class="msb-item" style="--i:5"><a href="#demo-main"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="9" rx="2"/><path d="M6 8h4"/></svg>确认对话框</a></li>
+        <li class="msb-item" style="--i:6"><a href="#demo-main"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6"/></svg>标签页 Tabs</a></li>
+      </ul>
+    </div>
+
+    <div class="msb-group is-open">
+      <button type="button" class="msb-group-btn" aria-expanded="true">菜单与导航
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg>
+      </button>
+      <ul>
+        <li class="msb-item" style="--i:7"><a href="#demo-main"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c2 1.6 2 9.4 0 11"/></svg>地标语言切换</a></li>
+        <li class="msb-item" style="--i:8"><a href="#demo-main"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M2.5 6h11"/></svg>双栏变形菜单</a></li>
+        <li class="msb-item" style="--i:9"><a href="#demo-main"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="12" rx="1.5"/><rect x="9" y="2" width="5" height="12" rx="1.5"/></svg>侧推导航</a></li>
+        <li class="msb-item" style="--i:10"><a href="#demo-main"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="9" width="11" height="4.5" rx="2.2"/><path d="M5 11.2h6"/></svg>底部伸展菜单</a></li>
+        <li class="msb-item" style="--i:11"><a href="#demo-main"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h10v7H8l-2.5 2.5V10H3z"/></svg>胶囊展开导航</a></li>
+      </ul>
+    </div>
+
+    <div class="msb-group">
+      <button type="button" class="msb-group-btn" aria-expanded="false">玻璃与卡片
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg>
+      </button>
+      <ul>
+        <li class="msb-item" style="--i:12"><a href="#demo-main"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3"/></svg>玻璃分段标签</a></li>
+        <li class="msb-item" style="--i:13"><a href="#demo-main"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3"/></svg>玻璃按钮</a></li>
+        <li class="msb-item" style="--i:14"><a href="#demo-main"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3"/></svg>折射玻璃卡片</a></li>
+        <li class="msb-item" style="--i:15"><a href="#demo-main"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="3"/></svg>玻璃手风琴</a></li>
+      </ul>
+    </div>
+
+    <p class="msb-empty" data-msb-empty hidden>没有匹配的条目，换个词试试。</p>
+  </div>
+
+  <div class="msb-foot">
+    <button type="button" class="msb-theme" data-msb-theme aria-pressed="false" aria-label="切换到深色">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1Z"/></svg>
+      <span>深色</span>
+    </button>
+    <span class="msb-spacer"></span>
+    <span>ModuBox · Sidebar</span>
+  </div>
+</aside>
+
+<script src="sidebar.js"></script>
+<script>
+  // 演示页联动：面板切深色时，页面背景也切（组件本身不强依赖）
+  (function () {
+    var panel = document.querySelector('.msb');
+    if (!panel) return;
+    new MutationObserver(function () {
+      document.documentElement.classList.toggle('demo-dark', panel.classList.contains('msb-dark'));
+    }).observe(panel, { attributes: true, attributeFilter: ['class'] });
+    // 面板打开时，主内容做个轻微缩放 / 变暗
+    var main = document.getElementById('demo-main');
+    panel.addEventListener('msb:open', function () { if (main) main.style.opacity = '.35'; });
+    panel.addEventListener('msb:close', function () { if (main) main.style.opacity = ''; });
+    if (main) main.style.transition = 'opacity .3s';
+  })();
+</script>
+</body>
+</html>

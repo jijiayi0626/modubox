@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LeiBox 复刻 · 总览页样式
+   ModuBox · 总览页样式
    设计语言对齐原版：浅底、黑色主按钮、胶囊、等宽标签、圆角 16–24px。
    ========================================================================== */
 :root {
@@ -423,3 +423,61 @@ pre.fw-usage .tk-t { color: #0a5677; }
 
 /* 锚点标题避免被 sticky 导航遮住 */
 .band, .hero { scroll-margin-top: 60px; }
+
+/* ---------- 顶部「目录」按钮（打开左侧滑出侧边栏） ---------- */
+.nav-burger {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  height: 34px; padding: 0 12px 0 10px; border: 1px solid var(--line); border-radius: 999px;
+  background: #fff; cursor: pointer; font-size: 13px; color: var(--fg);
+  transition: background .15s, transform .12s;
+}
+.nav-burger:hover { background: var(--bg-2); }
+.nav-burger:active { transform: scale(.97); }
+.nav-burger svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+
+/* ---------- 实用组件 ---------- */
+.utils { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; margin-top: 34px; }
+.util-card.wide { grid-column: 1 / -1; }
+.util-card .nav-shot iframe { aspect-ratio: 660 / 400; background: #fbfbf9; }
+.util-card.wide .nav-shot iframe { aspect-ratio: 660 / 408; }
+.util-card .nav-meta { align-items: flex-start; }
+.util-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0 !important; }
+.util-tags span { font: 11px/1 var(--mono); letter-spacing: .02em; color: #444; background: #f1f1ee; border-radius: 999px; padding: 4px 8px; }
+.nav-card.flash { box-shadow: 0 0 0 2px var(--fg), inset 0 0 0 1px var(--line); transition: box-shadow .3s; }
+
+/* ---------- 组件详情弹窗 ---------- */
+.comp-dialog {
+  width: min(92vw, 520px); border: 0; border-radius: 20px; padding: 22px 22px 18px;
+  background: #fff; color: var(--fg);
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .5), 0 0 0 1px rgba(0, 0, 0, .05);
+  font: 14px/1.6 var(--sans);
+}
+.comp-dialog::backdrop { background: rgba(12, 12, 14, .46); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.comp-dialog[open] { animation: cd-in .3s cubic-bezier(.21, .83, .23, 1); }
+@keyframes cd-in { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+.cd-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.cd-kicker { margin: 0 0 6px; font: 600 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.comp-dialog h3 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+.cd-en { margin: 3px 0 0; font: 12px/1.4 var(--mono); color: var(--muted-2); }
+.cd-x { flex: none; width: 30px; height: 30px; border: 0; background: transparent; border-radius: 9px; cursor: pointer; color: var(--muted); display: grid; place-items: center; }
+.cd-x:hover { background: var(--bg-2); color: var(--fg); }
+.cd-x svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.cd-desc { margin: 14px 0 0; font-size: 14px; color: #3a3a40; line-height: 1.7; }
+.cd-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0 0; padding: 12px; border-radius: 12px; background: #f6f6f4; }
+.cd-meta dt { font: 600 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted-2); }
+.cd-meta dd { margin: 5px 0 0; font-size: 12.5px; line-height: 1.45; word-break: break-word; }
+.cd-note { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.cd-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+@media (max-width: 680px) {
+  .nav-burger span { display: none; }
+  .nav-burger { padding: 0 9px; }
+  .utils { grid-template-columns: 1fr; }
+  .cd-meta { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 1000px) {
+  .utils { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .utils { grid-template-columns: 1fr; }
+}

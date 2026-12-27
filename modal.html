@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>确认对话框 · Modal Dialog</title>
+<meta name="description" content="原生 dialog 做的确认对话框：焦点陷阱、ESC / 遮罩关闭、危险操作确认与表单弹窗。">
+<style>
+  :root { --ink: #101012; --muted: #6b6b70; --line: #e9e9e6; --soft: #f6f6f4; --paper: #fbfbf9; --accent: #d7ff3f; --danger: #d63a2c; }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 28px 22px 44px; }
+  .kicker { font: 600 11px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); line-height: 1.15; letter-spacing: -.035em; font-weight: 620; }
+  .lead { margin: 10px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.7; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+  @media (max-width: 520px) { .cards { grid-template-columns: 1fr; } }
+  .card { border: 1px solid var(--line); background: #fff; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .card h2 { margin: 0; font-size: 14.5px; font-weight: 600; }
+  .card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; flex: 1; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 10px; padding: 9px 14px; font: inherit; font-size: 13.5px; cursor: pointer; transition: background .15s, border-color .15s, transform .12s; }
+  .btn:hover { background: var(--soft); }
+  .btn:active { transform: scale(.98); }
+  .btn.solid { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn.solid:hover { background: #26262a; }
+  .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn.danger:hover { background: #bd2f23; }
+  .btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .status { margin-top: 16px; font-size: 13px; color: var(--muted); min-height: 1.5em; }
+  .status b { color: var(--ink); font-weight: 600; }
+  .keys { margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+  code { font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; background: #efefec; border-radius: 5px; padding: 1px 5px; }
+
+  /* ---------- dialog ---------- */
+  dialog.modal {
+    border: 0; padding: 0; border-radius: 20px; width: min(92vw, 420px);
+    background: #fff; color: var(--ink);
+    box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .5), 0 0 0 1px rgba(0, 0, 0, .05);
+    font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    overflow: hidden;
+  }
+  dialog.modal[open] { animation: modal-in .34s cubic-bezier(.21, .83, .23, 1); }
+  dialog.modal.is-closing { animation: modal-out .2s ease forwards; }
+  dialog.modal::backdrop { background: rgba(12, 12, 14, .46); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: fade-in .3s ease; }
+  dialog.modal.is-closing::backdrop { animation: fade-out .2s ease forwards; }
+  @keyframes modal-in { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+  @keyframes modal-out { to { opacity: 0; transform: translateY(6px) scale(.97); } }
+  @keyframes fade-in { from { opacity: 0; } }
+  @keyframes fade-out { to { opacity: 0; } }
+
+  .m-head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 20px 0; }
+  .m-icon { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; }
+  .m-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .m-icon.danger { background: #ffe9e6; color: #c22a1f; }
+  .m-icon.info { background: #e9f0ff; color: #1f5fd0; }
+  .m-title { margin: 2px 0 0; font-size: 16.5px; font-weight: 600; letter-spacing: -.02em; }
+  .m-desc { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+  .m-close { margin-left: auto; flex: none; width: 30px; height: 30px; border: 0; background: transparent; border-radius: 9px; color: var(--muted); cursor: pointer; display: grid; place-items: center; margin-top: -4px; margin-right: -6px; }
+  .m-close:hover { background: var(--soft); color: var(--ink); }
+  .m-close svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+  .m-body { padding: 14px 20px 0; }
+  .m-body p { margin: 0; font-size: 13.5px; color: #3c3c42; line-height: 1.65; }
+  .m-field { display: grid; gap: 6px; margin-top: 12px; }
+  .m-field label { font-size: 12.5px; font-weight: 600; color: #3c3c42; }
+  .m-field input { height: 38px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; font: inherit; font-size: 13.5px; outline: 0; background: #fff; }
+  .m-field input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(16, 16, 18, .08); }
+  .m-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 18px 20px 20px; }
+  .m-foot .btn { border-radius: 10px; padding: 9px 15px; }
+  .m-note { padding: 10px 20px 0; font-size: 12px; color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog.modal[open], dialog.modal.is-closing, dialog.modal::backdrop, dialog.modal.is-closing::backdrop { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">Utility · 实用组件</p>
+  <h1>确认对话框</h1>
+  <p class="lead">用原生 <code>&lt;dialog&gt;</code> 的 <code>showModal()</code>：浏览器自带焦点陷阱与 <code>Esc</code>，外面只补一层动效、遮罩点击关闭和「危险操作」的二次确认。</p>
+
+  <div class="cards">
+    <div class="card">
+      <h2>危险操作确认</h2>
+      <p>删除前先问一句：标题写清对象，主按钮用红色，副按钮是默认焦点。</p>
+      <button class="btn" id="delBtn" type="button">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.6 8.5h6.8l.6-8.5M6.6 7v3.8M9.4 7v3.8"/></svg>
+        删除工作区…
+      </button>
+    </div>
+    <div class="card">
+      <h2>带表单的弹窗</h2>
+      <p>邀请成员：输入框自动聚焦，回车提交，提交后关闭并回写状态。</p>
+      <button class="btn solid" id="inviteBtn" type="button">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="5.5" r="2.5"/><path d="M2 13.2c.5-2.2 2.3-3.4 4.5-3.4s4 1.2 4.5 3.4M12 5v4M10 7h4"/></svg>
+        邀请成员…
+      </button>
+    </div>
+  </div>
+  <p class="status" id="status" aria-live="polite">还没有操作。</p>
+  <p class="keys">试试：打开后按 <code>Tab</code> 焦点只在弹窗里转；<code>Esc</code> 或点遮罩可关闭；关闭后焦点回到触发按钮。</p>
+</div>
+
+<!-- 删除确认 -->
+<dialog class="modal" id="delDialog" aria-labelledby="delTitle" aria-describedby="delDesc">
+  <div class="m-head">
+    <span class="m-icon danger" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.6 8.5h6.8l.6-8.5M6.6 7v3.8M9.4 7v3.8"/></svg></span>
+    <div>
+      <h2 class="m-title" id="delTitle">删除「设计草稿」工作区？</h2>
+      <p class="m-desc" id="delDesc">里面的 24 个文件会一并删除，30 天内可以在回收站恢复。</p>
+    </div>
+    <button type="button" class="m-close" data-close aria-label="关闭"><svg viewBox="0 0 16 16"><path d="M4 4l8 8m0-8-8 8"/></svg></button>
+  </div>
+  <div class="m-foot">
+    <button type="button" class="btn" data-close>取消</button>
+    <button type="button" class="btn danger" id="delConfirm">删除工作区</button>
+  </div>
+</dialog>
+
+<!-- 邀请成员 -->
+<dialog class="modal" id="inviteDialog" aria-labelledby="inviteTitle">
+  <form method="dialog" id="inviteForm">
+    <div class="m-head">
+      <span class="m-icon info" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="6.5" cy="5.5" r="2.5"/><path d="M2 13.2c.5-2.2 2.3-3.4 4.5-3.4s4 1.2 4.5 3.4M12 5v4M10 7h4"/></svg></span>
+      <div>
+        <h2 class="m-title" id="inviteTitle">邀请成员</h2>
+        <p class="m-desc">对方会收到一封带你留言的邀请邮件。</p>
+      </div>
+      <button type="button" class="m-close" data-close aria-label="关闭"><svg viewBox="0 0 16 16"><path d="M4 4l8 8m0-8-8 8"/></svg></button>
+    </div>
+    <div class="m-body">
+      <div class="m-field">
+        <label for="inviteEmail">邮箱</label>
+        <input id="inviteEmail" name="email" type="email" placeholder="name@company.com" autocomplete="email" required>
+      </div>
+      <div class="m-field">
+        <label for="inviteNote">留言（可选）</label>
+        <input id="inviteNote" name="note" type="text" placeholder="一起把这个页面做完吧" autocomplete="off">
+      </div>
+    </div>
+    <p class="m-note">按 <code>Enter</code> 直接发送。</p>
+    <div class="m-foot">
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="submit" class="btn solid" value="send">发送邀请</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  const status = document.getElementById('status');
+  function say(html) { status.innerHTML = html; }
+
+  function closeModal(dialog) {
+    if (!dialog.open || dialog.classList.contains('is-closing')) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) { dialog.classList.remove('is-closing'); dialog.close(); return; }
+    dialog.classList.add('is-closing');
+    const done = () => { dialog.classList.remove('is-closing'); if (dialog.open) dialog.close(); };
+    dialog.addEventListener('animationend', (e) => { if (e.target === dialog) done(); }, { once: true });
+    setTimeout(done, 260);
+  }
+  function openModal(dialog) {
+    dialog.classList.remove('is-closing');
+    if (!dialog.open) dialog.showModal();
+  }
+
+  document.querySelectorAll('dialog.modal').forEach((dialog) => {
+    // 点遮罩（点到的正好是 dialog 本身）关闭
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) closeModal(dialog); });
+    dialog.addEventListener('cancel', (e) => { e.preventDefault(); closeModal(dialog); });
+    dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal(dialog)));
+  });
+
+  /* 删除确认 */
+  const delDialog = document.getElementById('delDialog');
+  const delBtn = document.getElementById('delBtn');
+  delBtn.addEventListener('click', () => { openModal(delDialog); delDialog.querySelector('.btn:not(.danger)').focus(); });
+  document.getElementById('delConfirm').addEventListener('click', () => {
+    closeModal(delDialog);
+    say('已删除 <b>「设计草稿」</b>，30 天内可恢复。');
+  });
+
+  /* 邀请成员 */
+  const inviteDialog = document.getElementById('inviteDialog');
+  const inviteBtn = document.getElementById('inviteBtn');
+  const inviteForm = document.getElementById('inviteForm');
+  inviteBtn.addEventListener('click', () => {
+    inviteForm.reset();
+    openModal(inviteDialog);
+    setTimeout(() => document.getElementById('inviteEmail').focus(), 60);
+  });
+  inviteForm.addEventListener('submit', (e) => {
+    const email = document.getElementById('inviteEmail').value.trim();
+    if (!email) { e.preventDefault(); return; }
+    // 让原生 dialog 的 submit 先关掉，再回写状态
+    setTimeout(() => say('已向 <b>' + email.replace(/[<>&]/g, '') + '</b> 发送邀请。'), 0);
+  });
+})();
+</script>
+</body>
+</html>

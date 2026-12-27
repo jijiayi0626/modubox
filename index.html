@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LeiBox 复刻 · 为你的页面，挑一箱好玩的组件</title>
-<meta name="description" content="LeiBox 复刻：122 个趣味组件、六框架源码、LeiBox Skill，以及手工复刻的地标语言切换菜单与五种导航动效。">
-<link rel="stylesheet" href="site.css?v=20261227b">
+<title>ModuBox · 为你的页面，挑一箱好玩的组件</title>
+<meta name="description" content="ModuBox：122 个网页组件与动效目录、六框架源码、地标语言切换菜单、十种导航菜单，以及左侧滑出侧边栏等实用组件。">
+<link rel="stylesheet" href="site.css?v=20261227c">
+<link rel="stylesheet" href="sidebar.css?v=20261227c">
 </head>
 <body>
 <a class="skip" href="#library">跳到组件库</a>
@@ -13,34 +14,105 @@
 <!-- ============ 顶部导航 ============ -->
 <header class="nav" id="top">
   <div class="nav-in">
-    <a class="brand" href="#top" aria-label="LeiBox 复刻 首页">
+    <button class="nav-burger" type="button" data-msb-open="site" aria-haspopup="dialog" aria-controls="site-sidebar" aria-label="打开目录侧边栏">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h8"/></svg>
+      <span>目录</span>
+    </button>
+    <a class="brand" href="#top" aria-label="ModuBox 首页">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-name">LeiBox</span>
-      <span class="brand-tag">复刻</span>
+      <span class="brand-name">ModuBox</span>
+      <span class="brand-tag">组件库</span>
     </a>
     <nav class="nav-links" aria-label="主导航">
       <a href="#library">组件</a>
+      <a href="#practical">实用组件</a>
       <a href="#country">地标语言</a>
-      <a href="#navs">导航五种</a>
+      <a href="#navs">导航菜单</a>
       <a href="#source">源码</a>
-      <a href="#skill">Skill</a>
+      <a href="#skill">AI</a>
     </nav>
     <div class="nav-right">
-      <a class="ghost" href="https://github.com/leishifu666/LeiBox" target="_blank" rel="noreferrer">原版 GitHub ↗</a>
+      <a class="ghost" href="https://github.com/jijiayi0626/modubox" target="_blank" rel="noreferrer">GitHub ↗</a>
       <a class="pill" href="#library">浏览组件</a>
     </div>
   </div>
 </header>
 
+<!-- ============ 左侧滑出侧边栏（本站导航就用它） ============ -->
+<aside class="msb" id="site-sidebar" data-msb="site" role="dialog" aria-modal="true" aria-label="站点目录" tabindex="-1">
+  <div class="msb-head">
+    <a class="msb-brand" href="#top"><span class="msb-logo" aria-hidden="true"></span>ModuBox</a>
+    <span class="msb-tag">目录</span>
+    <button type="button" class="msb-close" data-msb-close="site" aria-label="关闭侧边栏">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9"/></svg>
+    </button>
+  </div>
+
+  <label class="msb-search">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.4"/><path d="M10.4 10.4 14 14"/></svg>
+    <input type="search" data-msb-search placeholder="搜索目录：页面、组件、分类…" aria-label="搜索目录" autocomplete="off" data-msb-initial-focus>
+    <kbd>/</kbd>
+  </label>
+
+  <div class="msb-body">
+    <div class="msb-group is-open">
+      <button type="button" class="msb-group-btn" aria-expanded="true">页面
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg>
+      </button>
+      <ul>
+        <li class="msb-item" style="--i:0"><a href="#top"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8 8 3l5.5 5M4 7.2V13h8V7.2"/></svg>首页</a></li>
+        <li class="msb-item" style="--i:1"><a href="#library"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.6" height="4.6" rx="1.2"/><rect x="8.9" y="2.5" width="4.6" height="4.6" rx="1.2"/><rect x="2.5" y="8.9" width="4.6" height="4.6" rx="1.2"/><rect x="8.9" y="8.9" width="4.6" height="4.6" rx="1.2"/></svg>组件库 <span class="msb-hint">122</span></a></li>
+        <li class="msb-item" style="--i:2"><a href="#practical"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="M5.5 3v10"/></svg>实用组件 <span class="msb-hint">4</span></a></li>
+        <li class="msb-item" style="--i:3"><a href="#country"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c2 1.6 2 9.4 0 11"/></svg>地标语言切换</a></li>
+        <li class="msb-item" style="--i:4"><a href="#navs"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M2.5 6h11"/></svg>导航菜单 <span class="msb-hint">10</span></a></li>
+        <li class="msb-item" style="--i:5"><a href="#source"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5M9 3.5 7 12.5"/></svg>六框架源码</a></li>
+        <li class="msb-item" style="--i:6"><a href="#skill"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l1.5 4L13.5 7.5 9.5 9 8 13 6.5 9 2.5 7.5 6.5 6z"/></svg>让 AI 挑组件</a></li>
+        <li class="msb-item" style="--i:7"><a href="#faq"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M6.3 6.3a1.8 1.8 0 1 1 2.9 1.4c-.7.5-1.2.9-1.2 1.7M8 11.4v.1"/></svg>常见问题</a></li>
+      </ul>
+    </div>
+
+    <div class="msb-group is-open">
+      <button type="button" class="msb-group-btn" aria-expanded="true">实用组件
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg>
+      </button>
+      <ul>
+        <li class="msb-item" style="--i:8"><a href="#practical" data-practical-jump="sidebar"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="M5.5 3v10"/></svg>左侧滑出侧边栏</a></li>
+        <li class="msb-item" style="--i:9"><a href="#practical" data-practical-jump="toast"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7M5 6.8 8 9.8l3-3M3 13h10"/></svg>轻提示 Toast</a></li>
+        <li class="msb-item" style="--i:10"><a href="#practical" data-practical-jump="modal"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="9" rx="2"/><path d="M6 8h4"/></svg>确认对话框</a></li>
+        <li class="msb-item" style="--i:11"><a href="#practical" data-practical-jump="tabs"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h6"/></svg>标签页 Tabs</a></li>
+      </ul>
+    </div>
+
+    <div class="msb-group is-open">
+      <button type="button" class="msb-group-btn" aria-expanded="true">组件分类
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg>
+      </button>
+      <ul id="msb-cats"></ul>
+    </div>
+
+    <p class="msb-empty" data-msb-empty hidden>没有匹配的条目，换个词试试。</p>
+  </div>
+
+  <div class="msb-foot">
+    <button type="button" class="msb-theme" data-msb-theme aria-pressed="false" aria-label="切换到深色">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1Z"/></svg>
+      <span>深色</span>
+    </button>
+    <span class="msb-spacer"></span>
+    <span>ModuBox · v1.0</span>
+  </div>
+</aside>
+
 <main>
 <!-- ============ Hero ============ -->
 <section class="hero">
   <div class="hero-copy">
-    <p class="eyebrow">学习复刻 · 不是官方站</p>
+    <p class="eyebrow">122 个组件 · 6 种框架 · 10 种导航 · 4 个实用件</p>
     <h1>为你的页面，<br>挑一箱<span class="nb">好玩的组件</span><span class="dot">。</span></h1>
     <p class="lede">免费预览网页组件和动效。<br>点开示例，查看用法和源码。</p>
     <div class="hero-actions">
       <a class="btn solid" href="#country">看最酷的那个 → 地标语言切换</a>
+      <a class="btn plain" href="#practical">实用件：左侧滑出侧边栏 →</a>
       <a class="btn plain" href="#library">先逛逛 122 个组件</a>
     </div>
   </div>
@@ -49,7 +121,7 @@
     <div class="tile">
       <p class="tile-k">组件</p>
       <p class="tile-v">122</p>
-      <p class="tile-s">11 类，持续增加</p>
+      <p class="tile-s">14 类，持续增加</p>
     </div>
     <div class="tile">
       <p class="tile-k">六种框架</p>
@@ -58,12 +130,12 @@
     </div>
     <div class="tile wide">
       <div class="tile-row">
-        <p class="tile-k">LeiBox Skill</p>
-        <p class="tile-sub">装一次，用上全部组件</p>
+        <p class="tile-k">给 AI 的一句话</p>
+        <p class="tile-sub">复制即用</p>
       </div>
       <div class="cmd">
-        <code id="skill-cmd">npx skills add https://leibox.pantoria.cn --skill leibox</code>
-        <button type="button" class="copy" data-copy="#skill-cmd" aria-label="复制 Skill 安装命令">复制</button>
+        <code id="skill-cmd">从 ModuBox 的 122 个组件里，按我的需求推荐 1–3 个，并说明用法。</code>
+        <button type="button" class="copy" data-copy="#skill-cmd" aria-label="复制给 AI 的提示词">复制</button>
       </div>
     </div>
   </div>
@@ -81,8 +153,8 @@
         <span class="plus-one">1</span>
       </div>
       <div class="plus-copy">
-        <p><strong>122</strong> 是组件库里可以直接预览、复制、按六种框架取源码的组件数：菜单与导航 21、液态玻璃 22、按钮与输入 16、图集与轮播 10、卡片 15、文字 3、提示与状态 9、拖拽与编辑 6、页面与转场 8、表面与质感 5、背景与物体 13。</p>
-        <p><strong>+1</strong> 是装一次就能“替你找组件、选框架、拿源码”的 <b>LeiBox Skill</b>。它不增加一个组件——它让 AI 会逛这个站：你说需求，它按用途推荐 1–3 个组件，再把你选的框架整套源码拉进项目。</p>
+        <p><strong>122</strong> 是组件库里有名有姓的 122 个组件：菜单与导航 26、按钮与输入 24、卡片 19、提示与状态 12、图集与轮播 9、拖拽与编辑 7、背景与物体 7、页面与转场 7、文字 3、光标 3，以及协作、数据、文件、滚动各 1–2 个。</p>
+        <p><strong>+1</strong> 是一份「讲给 AI 的说明书」：不增加组件，而是让 AI 会逛这个站——你说需求，它按用途推荐 1–3 个组件，再按你选的框架把源码交给你。</p>
       </div>
     </div>
   </div>
@@ -123,12 +195,26 @@
   </div>
 </section>
 
-<!-- ============ CountryMenu 实机 ============ -->
-<section class="band tinted" id="country">
+<!-- ============ 实用组件 ============ -->
+<section class="band tinted" id="practical">
   <div class="wrap">
     <div class="sec-head col">
       <div>
-        <p class="kicker">复刻 01 · 最酷的那个</p>
+        <p class="kicker">实用组件 · 4 件</p>
+        <h2>拿起来就能用：侧边栏、轻提示、确认框、标签页</h2>
+        <p class="desc">炫技的动效看久了会腻，日常页面真正用得上的是这些。侧边栏只做了左侧、从左往右弹的一种——本站左上角的「目录」用的就是同一份代码（<code>sidebar.css</code> + <code>sidebar.js</code>）。</p>
+      </div>
+    </div>
+    <div class="utils" id="utils-grid"></div>
+  </div>
+</section>
+
+<!-- ============ CountryMenu 实机 ============ -->
+<section class="band" id="country">
+  <div class="wrap">
+    <div class="sec-head col">
+      <div>
+        <p class="kicker">01 · 最酷的那个</p>
         <h2>地标语言切换菜单 <span class="en">Landmark Language Menu</span></h2>
         <p class="desc">切换语言时，菜单文字逐字翻转——每个词先向上翻走，新词再一字一字错峰落下；与此同时，一幅小小的地标从分隔线上升起：纽约的楼群、新天鹅堡、圣家堂、基督像、热气球与渡船、富士山、宝塔与灯笼。悬停右侧语言名，地标会提前“预演”。</p>
       </div>
@@ -153,7 +239,7 @@
         <div class="ai-card">
           <p class="kicker">带走它</p>
           <h3>复制给 AI</h3>
-          <p class="muted">视频里那个按钮：不下载代码，先把「怎么复刻」讲给 AI 听；或者直接拿整个 ZIP 包。</p>
+          <p class="muted">不下载代码，先把「怎么实现」讲给 AI 听；或者直接拿整个 ZIP 包。</p>
           <div class="ai-actions">
             <button type="button" class="btn solid sm" id="copy-prompt"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2l1.6 4.2L14 7l-4.4 1.6L8 12.8 6.4 8.6 2 7l4.4-1.6z"/></svg>复制给 AI 的提示词</button>
             <button type="button" class="btn outline sm" id="dl-zip"><svg class="ico download" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v7.6M4.8 6.8 8 10l3.2-3.2M2.6 13h10.8"/></svg>下载 ZIP</button>
@@ -189,14 +275,14 @@
   </div>
 </section>
 
-<!-- ============ 导航五种 ============ -->
-<section class="band" id="navs">
+<!-- ============ 导航十种 ============ -->
+<section class="band tinted" id="navs">
   <div class="wrap">
     <div class="sec-head col">
       <div>
-        <p class="kicker">复刻 02 · 菜单与导航 21 种中的 5 种</p>
-        <h2>双栏变形、侧推、底部伸展、胶囊展开、下推式抽屉</h2>
-        <p class="desc">这五个导航是从 LeiBox 的 <code>motion-core/navigation</code> 里复刻的：每个页面都按原版的 660×350 舞台缩放（窗口宽高比 &lt; 1.12 时自动切到 375×553 窄屏比例），点右上角或按钮即可开合，ESC 关闭。</p>
+        <p class="kicker">02 · 菜单与导航 · 十种</p>
+        <h2>回弹条、叠色抽屉、侧推、底部伸展……十种导航都能点开</h2>
+        <p class="desc">这十个导航是手写重做的：每个页面都按 660×350 的舞台缩放（窗口宽高比 &lt; 1.12 时自动切到 375×553 窄屏比例），点右上角或按钮即可开合，ESC 关闭；部分导航还带悬停切换。</p>
       </div>
     </div>
     <div class="navs" id="navs-grid"></div>
@@ -204,7 +290,7 @@
 </section>
 
 <!-- ============ 六框架源码 ============ -->
-<section class="band tinted" id="source">
+<section class="band" id="source">
   <div class="wrap">
     <div class="sec-head col">
       <div>
@@ -241,38 +327,38 @@
   </div>
 </section>
 
-<!-- ============ Skill ============ -->
-<section class="band" id="skill">
+<!-- ============ AI ============ -->
+<section class="band tinted" id="skill">
   <div class="wrap">
     <div class="sec-head col">
       <div>
-        <p class="kicker">AI-ready</p>
-        <h2>LeiBox Skill：让 AI 帮你找组件、选框架、拿到源码</h2>
+        <p class="kicker">AI-ready · +1</p>
+        <h2>把需求说出来，让 AI 从 122 个里挑</h2>
       </div>
     </div>
     <div class="skill-grid">
       <div class="skill-card">
-        <p class="tile-k">安装（装一次，全库可用）</p>
+        <p class="tile-k">复制提示词（贴进任意 AI 聊天框）</p>
         <div class="cmd big">
-          <code id="skill-cmd-2">npx skills add https://leibox.pantoria.cn --skill leibox</code>
-          <button type="button" class="copy" data-copy="#skill-cmd-2" aria-label="复制安装命令">复制</button>
+          <code id="skill-cmd-2">从 ModuBox 的 122 个组件里，按我的需求推荐 1–3 个，并说明用法。</code>
+          <button type="button" class="copy" data-copy="#skill-cmd-2" aria-label="复制提示词">复制</button>
         </div>
-        <p class="muted">装好后，在 Claude Code / Codex / Cursor / WorkBuddy / DeepSeek Harness 里直接说需求，例如：</p>
+        <p class="muted">说完这句话，再补一句你的页面需求，例如：</p>
         <ul class="quotes">
           <li>“给图片生成过程加一个等待反馈，用 React”</li>
           <li>“我想做那种超酷的切换语言菜单，不要粒子”</li>
           <li>“长文章节导航，Vue”</li>
         </ul>
-        <p class="muted small">它每次读最新的 <code>/ai/catalog.json</code>，不用克隆仓库、不用 API Key。</p>
+        <p class="muted small">它读的是本页的目录与分类（122 项、14 类），不用克隆仓库、不用 API Key。</p>
       </div>
       <div class="skill-card dark">
-        <p class="tile-k light">123 = 122 + 1 的来源</p>
+        <p class="tile-k light">122 + 1 的来源</p>
         <p class="skill-big">122</p>
         <p class="skill-cap">个组件，六种框架</p>
         <hr>
         <p class="skill-big">+ 1</p>
-        <p class="skill-cap">个 Skill，装一次，帮你挑、帮你取</p>
-        <p class="skill-note">没有 Skill：你自己在 122 个里翻、自己看文档、自己拼文件。<br>有了 Skill：把需求说出来，它推荐 1–3 个、按你的框架整套拿回来。</p>
+        <p class="skill-cap">份提示词，装一次，帮你挑、帮你取</p>
+        <p class="skill-note">没有它：你自己在 122 个里翻、自己看文档、自己拼文件。<br>有它：把需求说出来，AI 推荐 1–3 个、按你的框架给出用法。</p>
       </div>
     </div>
   </div>
@@ -288,43 +374,74 @@
       </div>
     </div>
     <details class="faq" open>
-      <summary>这是 LeiBox 官网吗？</summary>
-      <p>不是。这是一份学习性的复刻：地标语言切换菜单与五种导航是按原版交互手写复刻的，组件目录数据与封面图取自公开接口 <code>leibox.pantoria.cn/ai/catalog.json</code>。原站：<a href="https://leibox.pantoria.cn" target="_blank" rel="noreferrer">leibox.pantoria.cn</a>，源码：<a href="https://github.com/leishifu666/LeiBox" target="_blank" rel="noreferrer">github.com/leishifu666/LeiBox</a>。</p>
+      <summary>ModuBox 是什么？</summary>
+      <p>一个纯静态的组件展示站：122 个组件的目录索引，加上手写的地标语言切换菜单、十种导航菜单和四个实用组件（侧边栏、Toast、确认框、标签页）。没有构建步骤、没有外部依赖，所有演示组件与交互均为本站自行实现，双击 <code>index.html</code> 也能离线打开。</p>
     </details>
     <details class="faq">
       <summary>「复制给 AI」的提示词是干什么用的？</summary>
-      <p>它把「这个组件长什么样、交互怎么动、拆成哪些文件、代码怎么组织」写成一段 AI 能直接照做的说明书，粘进任意聊天框即可让 AI 帮你复刻一份。ZIP 则是把同一组件的源码文件打包下载。</p>
+      <p>它把「这个组件长什么样、交互怎么动、拆成哪些文件、代码怎么组织」写成一段 AI 能直接照做的说明书，粘进任意聊天框即可让 AI 帮你实现一份。ZIP 则是把同一组件的源码文件打包下载。</p>
     </details>
     <details class="faq">
       <summary>为什么是 122 + 1，而不是 123 个组件？</summary>
-      <p>因为 +1 不是一个组件，而是一个 Skill。组件数量会变，Skill 只要装一次，之后 122 个（以及以后更多）都能让 AI 帮你取。</p>
+      <p>因为 +1 不是一个组件，而是一份给 AI 的提示词。组件数量会变，提示词只要写一次，之后 122 个（以及以后更多）都能让 AI 帮你挑。</p>
     </details>
     <details class="faq">
       <summary>六种框架版本有什么区别？</summary>
       <p>核心逻辑都在一份 <code>CountryMenuEngine.js</code> 里，React / Vue / Svelte / Solid / Preact / Vanilla 各自只多一份 20 行左右的“挂载壳”：负责创建宿主节点、传入 options、卸载时调用 <code>destroy()</code>。</p>
     </details>
+    <details class="faq">
+      <summary>左侧边栏怎么用到自己的项目里？</summary>
+      <p>拷贝 <code>sidebar.css</code> 和 <code>sidebar.js</code> 两个文件，抄一段 <code>&lt;aside class="msb" data-msb="xxx"&gt;</code> 结构，再在任意按钮上写 <code>data-msb-open="xxx"</code> 就行。遮罩、焦点陷阱、ESC 关闭、搜索过滤、分组折叠、主题切换、左边缘右滑都在里面；把 demo 页 <code>sidebar.html</code> 单页打开可以看到全部效果。</p>
+    </details>
   </div>
 </section>
 </main>
 
+<!-- 组件详情（尚未做实机的组件点开时使用） -->
+<dialog class="comp-dialog" id="comp-dialog" aria-labelledby="comp-title">
+  <div class="cd-head">
+    <div>
+      <p class="cd-kicker" id="comp-kicker">组件</p>
+      <h3 id="comp-title">组件名</h3>
+      <p class="cd-en" id="comp-en"></p>
+    </div>
+    <button type="button" class="cd-x" data-comp-close aria-label="关闭">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8m0-8-8 8"/></svg>
+    </button>
+  </div>
+  <p class="cd-desc" id="comp-desc"></p>
+  <dl class="cd-meta">
+    <div><dt>分类</dt><dd id="comp-cat"></dd></div>
+    <div><dt>框架</dt><dd id="comp-fw"></dd></div>
+    <div><dt>交互</dt><dd id="comp-act"></dd></div>
+  </dl>
+  <p class="cd-note" id="comp-note"></p>
+  <div class="cd-foot">
+    <button type="button" class="btn outline sm" id="comp-copy">复制给 AI 的提示词</button>
+    <button type="button" class="btn solid sm" data-comp-close>知道了</button>
+  </div>
+</dialog>
+
 <footer class="foot">
   <div class="wrap foot-in">
     <div>
-      <p class="brand small"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">LeiBox</span><span class="brand-tag">复刻</span></p>
-      <p class="muted small">学习用途复刻 · 数据来自公开接口 · 原版 © 雷师傅</p>
+      <p class="brand small"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">ModuBox</span><span class="brand-tag">组件库</span></p>
+      <p class="muted small">静态站 · 无构建 · 可离线打开 · 交互为本站重写</p>
     </div>
     <nav class="foot-links" aria-label="页脚">
       <a href="#library">组件库</a>
+      <a href="#practical">实用组件</a>
       <a href="#country">地标语言</a>
-      <a href="#navs">导航五种</a>
+      <a href="#navs">导航菜单</a>
       <a href="#source">源码</a>
-      <a href="https://github.com/leishifu666/LeiBox" target="_blank" rel="noreferrer">原版 GitHub ↗</a>
+      <a href="https://github.com/jijiayi0626/modubox" target="_blank" rel="noreferrer">GitHub ↗</a>
     </nav>
   </div>
 </footer>
 
-<script src="assets/catalog-data.js?v=20261227b"></script>
-<script src="assets/fw-snippets-data.js?v=20261227b"></script>
-<script src="site.js?v=20261227b"></script>
+<script src="assets/catalog-data.js?v=20261227c"></script>
+<script src="assets/fw-snippets-data.js?v=20261227c"></script>
+<script src="sidebar.js?v=20261227c"></script>
+<script src="site.js?v=20261227c"></script>
 </body>
 </html>

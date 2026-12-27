@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通知 Toast · 实用组件</title>
+<meta name="description" content="轻提示 Toast：成功 / 提示 / 警告 / 错误，自动消失、悬停暂停、可堆叠与手动关闭。">
+<style>
+  :root { --ink: #101012; --muted: #6b6b70; --line: #e9e9e6; --soft: #f6f6f4; --paper: #fbfbf9; --accent: #d7ff3f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; }
+  .wrap { max-width: 640px; width: 100%; margin: 0 auto; padding: 28px 22px 40px; }
+  .kicker { font: 600 11px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); line-height: 1.15; letter-spacing: -.035em; font-weight: 620; }
+  .lead { margin: 10px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.7; }
+  .panel { margin-top: 22px; border: 1px solid var(--line); background: #fff; border-radius: 16px; padding: 18px; }
+  .panel h2 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+  .panel p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 8px 15px; font: inherit; font-size: 13.5px; cursor: pointer; transition: background .15s, transform .15s, border-color .15s; }
+  .btn:hover { background: var(--soft); }
+  .btn:active { transform: scale(.97); }
+  .btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn.primary:hover { background: #26262a; }
+  .keys { margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+  code { font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; background: #efefec; border-radius: 5px; padding: 1px 5px; }
+
+  /* ---------- Toast ---------- */
+  .toasts { position: fixed; z-index: 50; top: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px; width: min(92vw, 340px); pointer-events: none; }
+  .toast {
+    position: relative; overflow: hidden; pointer-events: auto;
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 12px 13px 13px; border-radius: 14px;
+    background: #fff; color: var(--ink);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 18px 40px -18px rgba(0, 0, 0, .35);
+    animation: toast-in .34s cubic-bezier(.21, .83, .23, 1);
+  }
+  .toast.leaving { animation: toast-out .24s ease forwards; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(-8px) scale(.97); } }
+  @keyframes toast-out { to { opacity: 0; transform: translateX(16px) scale(.97); } }
+  .toast .ico { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px; }
+  .toast .ico svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .toast .body { flex: 1; min-width: 0; }
+  .toast .title { margin: 0; font-size: 13.5px; font-weight: 600; letter-spacing: -.01em; }
+  .toast .msg { margin: 2px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+  .toast .act { margin-top: 6px; border: 0; background: transparent; padding: 0; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .toast .x { flex: none; border: 0; background: transparent; cursor: pointer; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; color: var(--muted); margin: -1px -2px 0 0; }
+  .toast .x:hover { background: var(--soft); color: var(--ink); }
+  .toast .x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .toast .bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; transform-origin: left; background: currentColor; opacity: .28; animation: toast-bar linear forwards; }
+  .toast.paused .bar { animation-play-state: paused; }
+  @keyframes toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+  .toast.success .ico { background: #e7f8d8; color: #2b7a0b; }
+  .toast.success .bar { background: #3c9a0c; }
+  .toast.info .ico { background: #e5efff; color: #1f5fd0; }
+  .toast.info .bar { background: #2f6fe6; }
+  .toast.warn .ico { background: #fff3d6; color: #a05a00; }
+  .toast.warn .bar { background: #d98a00; }
+  .toast.error .ico { background: #ffe5e3; color: #c22a1f; }
+  .toast.error .bar { background: #d63a2c; }
+  .toast.plain .ico { background: var(--soft); color: var(--ink); }
+  .toast.plain .bar { background: #8a8a90; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast, .toast.leaving { animation: none; }
+    .toast .bar { animation: none; display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="toasts" id="toasts" role="region" aria-label="通知" aria-live="polite"></div>
+
+  <div class="wrap">
+    <p class="kicker">Utility · 实用组件</p>
+    <h1>轻提示 Toast</h1>
+    <p class="lead">右上角滑入的小通知：自动消失、悬停暂停倒计时、最多同时堆 4 条、可带一个操作按钮。用 <code>aria-live</code> 让读屏也能听到。</p>
+
+    <div class="panel">
+      <h2>点一下试试</h2>
+      <p>五条通知共用一套结构，只换图标与强调色。</p>
+      <div class="btns">
+        <button class="btn" data-kind="success" data-title="已保存" data-msg="改动已同步到云端。" data-dur="3600">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.4 6.2 11.5 13 4.8"/></svg>成功
+        </button>
+        <button class="btn" data-kind="info" data-title="新版本可用" data-msg="刷新页面即可用上 1.4.0。" data-dur="4200">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="M8 7.4v3.4M8 5.2v.1"/></svg>提示
+        </button>
+        <button class="btn" data-kind="warn" data-title="存储空间快满了" data-msg="已用 92%，建议清理旧文件。" data-dur="4200">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5 14 13H2z"/><path d="M8 6.4v3M8 11.2v.1"/></svg>警告
+        </button>
+        <button class="btn" data-kind="error" data-title="上传失败" data-msg="网络超时，请重试。" data-dur="5200">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="M5.8 5.8l4.4 4.4m0-4.4-4.4 4.4"/></svg>错误
+        </button>
+        <button class="btn primary" id="undoBtn">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 6.2H10a3.2 3.2 0 0 1 0 6.4H6.8M4.2 6.2 6.4 4M4.2 6.2 6.4 8.4"/></svg>带「撤销」
+        </button>
+      </div>
+      <p class="keys">悬停任意通知可暂停倒计时；点右侧 × 立即关闭。带「撤销」的那条 6 秒后消失，点一下会提示已撤销。</p>
+    </div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+  const box = document.getElementById('toasts');
+  const MAX = 4;
+  const ICONS = {
+    success: '<path d="M3 8.4 6.2 11.5 13 4.8"/>',
+    info: '<circle cx="8" cy="8" r="5.6"/><path d="M8 7.4v3.4M8 5.2v.1"/>',
+    warn: '<path d="M8 2.5 14 13H2z"/><path d="M8 6.4v3M8 11.2v.1"/>',
+    error: '<circle cx="8" cy="8" r="5.6"/><path d="M5.8 5.8l4.4 4.4m0-4.4-4.4 4.4"/>',
+    plain: '<circle cx="8" cy="8" r="5.6"/><path d="M8 7.4v3.4M8 5.2v.1"/>',
+  };
+
+  function toast(opts) {
+    const { kind = 'plain', title = '', msg = '', duration = 3600, action = null, onAction = null } = opts || {};
+    const node = document.createElement('div');
+    node.className = 'toast ' + kind;
+    node.setAttribute('role', kind === 'error' || kind === 'warn' ? 'alert' : 'status');
+    node.innerHTML = `
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 16 16">${ICONS[kind] || ICONS.plain}</svg></span>
+      <div class="body">
+        <p class="title"></p>
+        ${msg ? '<p class="msg"></p>' : ''}
+        ${action ? '<button type="button" class="act"></button>' : ''}
+      </div>
+      <button type="button" class="x" aria-label="关闭通知"><svg viewBox="0 0 16 16"><path d="M4 4l8 8m0-8-8 8"/></svg></button>
+      <i class="bar" aria-hidden="true"></i>`;
+    node.querySelector('.title').textContent = title;
+    if (msg) node.querySelector('.msg').textContent = msg;
+    if (action) node.querySelector('.act').textContent = action;
+
+    let remaining = duration, started = performance.now(), timer = null, done = false;
+    node.querySelector('.bar').style.animationDuration = duration + 'ms';
+
+    function dismiss() {
+      if (done) return; done = true;
+      clearTimeout(timer);
+      node.classList.add('leaving');
+      node.addEventListener('animationend', () => node.remove(), { once: true });
+      setTimeout(() => node.remove(), 320);
+    }
+    function arm() { started = performance.now(); timer = setTimeout(dismiss, remaining); }
+    function pause() { if (done || node.classList.contains('paused')) return; clearTimeout(timer); remaining = Math.max(0, remaining - (performance.now() - started)); node.classList.add('paused'); }
+    function resume() { if (done || !node.classList.contains('paused')) return; node.classList.remove('paused'); arm(); }
+
+    node.addEventListener('pointerenter', pause);
+    node.addEventListener('pointerleave', resume);
+    node.addEventListener('focusin', pause);
+    node.addEventListener('focusout', resume);
+    node.querySelector('.x').addEventListener('click', dismiss);
+    if (action) node.querySelector('.act').addEventListener('click', () => { onAction?.(); dismiss(); });
+
+    box.prepend(node);
+    arm();
+    return node;
+  }
+
+  // 超过上限：先关最老的
+  const observer = new MutationObserver(() => {
+    const all = [...box.querySelectorAll('.toast')];
+    all.slice(MAX).forEach((t) => { t.querySelector('.x')?.click(); });
+  });
+  observer.observe(box, { childList: true });
+
+  document.querySelectorAll('.btns [data-kind]').forEach((b) => {
+    b.addEventListener('click', () => toast({ kind: b.dataset.kind, title: b.dataset.title, msg: b.dataset.msg, duration: +b.dataset.dur }));
+  });
+  document.getElementById('undoBtn').addEventListener('click', () => {
+    toast({
+      kind: 'plain', title: '已移入回收站', msg: '「旧版海报.psd」可以恢复。', duration: 6000,
+      action: '撤销', onAction: () => toast({ kind: 'success', title: '已恢复', msg: '文件回到原来的文件夹。', duration: 2800 }),
+    });
+  });
+  // 打开页面给一条示例
+  setTimeout(() => toast({ kind: 'info', title: 'Toast 演示已就绪', msg: '点上面的按钮试试五种样式。', duration: 3200 }), 500);
+
+  window.__toast = toast;
+})();
+</script>
+</body>
+</html>

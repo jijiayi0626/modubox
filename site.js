@@ -1,9 +1,12 @@
 /* ==========================================================================
-   LeiBox 复刻 · 总览页交互
-   - 组件库：网格 / 列表视图、分类筛选、实时搜索、⌘K 聚焦
+   ModuBox · 总览页交互
+   - 组件库：网格 / 列表视图、分类筛选（按目录数据动态统计）、搜索、⌘K 聚焦
+   - 组件卡片：有实机的滚动到对应演示；其余弹出详情并支持「复制给 AI 的提示词」
    - 六框架源码：标签切换、复制代码、语法着色
    - CountryMenu 实机：深色 / 自动轮播 / 重置；「复制给 AI 提示词」与「下载 ZIP」
-   - 五种导航：内嵌 iframe、开 / 合按钮、在新标签打开
+   - 实用组件：侧边栏、Toast、确认框、标签页的内嵌演示
+   - 十种导航：内嵌 iframe、开 / 合按钮、在新标签打开
+   - 左侧目录侧边栏：分类跳转
    ========================================================================== */
 (() => {
   'use strict';
@@ -43,26 +46,43 @@
   /* -------------------------------------------------------------------------
      2. 组件库
      ------------------------------------------------------------------------- */
-  const CATEGORIES = [
-    { key: 'all', zh: '全部', en: 'All', count: 122 },
-    { key: 'navigation', zh: '菜单与导航', en: 'Menu & Navigation', count: 21 },
-    { key: 'liquid-glass', zh: '液态玻璃', en: 'Liquid Glass', count: 22 },
-    { key: 'input', zh: '按钮与输入', en: 'Buttons & Input', count: 16 },
-    { key: 'media', zh: '图集与轮播', en: 'Gallery & Carousel', count: 10 },
-    { key: 'cards', zh: '卡片', en: 'Cards', count: 15 },
-    { key: 'text', zh: '文字', en: 'Text', count: 3 },
-    { key: 'feedback', zh: '提示与状态', en: 'Feedback & Status', count: 9 },
-    { key: 'layout', zh: '拖拽与编辑', en: 'Drag & Edit', count: 6 },
-    { key: 'hero', zh: '页面与转场', en: 'Pages & Transitions', count: 8 },
-    { key: 'background', zh: '背景与物体', en: 'Backdrop & Objects', count: 13 },
-  ];
-  const CAT_ZH = Object.fromEntries(CATEGORIES.map((c) => [c.key, c.zh]));
+  // 分类元数据（按目录数据里实际出现的分类统计）
+  const CAT_META = {
+    navigation: ['菜单与导航', 'Menu & Navigation'],
+    input: ['按钮与输入', 'Buttons & Input'],
+    cards: ['卡片', 'Cards'],
+    feedback: ['提示与状态', 'Feedback & Status'],
+    media: ['图集与轮播', 'Gallery & Carousel'],
+    layout: ['拖拽与编辑', 'Drag & Edit'],
+    background: ['背景与物体', 'Backdrop & Objects'],
+    hero: ['页面与转场', 'Pages & Transitions'],
+    text: ['文字', 'Text'],
+    cursor: ['光标', 'Cursor'],
+    collaboration: ['协作', 'Collaboration'],
+    data: ['数据', 'Data'],
+    files: ['文件', 'Files'],
+    scroll: ['滚动', 'Scroll'],
+  };
+  const CAT_ORDER = Object.keys(CAT_META);
+  const catZh = (key) => (CAT_META[key] ? CAT_META[key][0] : key);
 
-  const state = { items: [], view: 'grid', cat: 'all', q: '' };
+  // 本站已做实机的组件 —— 点卡片直接滚到对应演示
+  const DEMO_SLUGS = {
+    'country-menu': '#country',
+    'nav-morphing-menu': '#navs', 'nav-bouncy-bar': '#navs', 'nav-layered-drawer': '#navs', 'nav-side-push': '#navs',
+    'nav-bottom-bar': '#navs', 'nav-serif-drawer': '#navs', 'nav-diagonal-slide': '#navs', 'nav-expanding-pill': '#navs',
+    'nav-page-drop': '#navs', 'nav-push-down-drawer': '#navs',
+  };
 
-  function highlightCard(it) {
-    // 只有这个名字被“点名”的组件会高亮；其它用目录数据
-    return it.slug === 'country-menu';
+  const state = { items: [], view: 'grid', cat: 'all', q: '', categories: [] };
+
+  function computeCategories(items) {
+    const counts = {};
+    items.forEach((it) => { counts[it.category] = (counts[it.category] || 0) + 1; });
+    const keys = CAT_ORDER.filter((k) => counts[k]).concat(Object.keys(counts).filter((k) => !CAT_META[k]));
+    return [{ key: 'all', zh: '全部', en: 'All', count: items.length }].concat(
+      keys.map((k) => ({ key: k, zh: catZh(k), en: (CAT_META[k] || [k, k])[1], count: counts[k] }))
+    );
   }
 
   function renderLib() {
@@ -72,19 +92,20 @@
     const list = state.items.filter((it) => {
       if (state.cat !== 'all' && it.category !== state.cat) return false;
       if (!q) return true;
-      const hay = [it.slug, it.name.zh, it.name.en, it.description.zh, it.description.en, it.category, CAT_ZH[it.category] || ''].join(' ').toLowerCase();
+      const hay = [it.slug, it.name.zh, it.name.en, it.description.zh, it.description.en, it.category, catZh(it.category)].join(' ').toLowerCase();
       return hay.includes(q);
     });
 
     lib.dataset.view = state.view;
-    $('#lib-count').innerHTML = `显示 <b>${list.length}</b> / ${state.items.length} 个组件` + (state.cat !== 'all' ? ` · ${esc(CAT_ZH[state.cat])}` : '') + (q ? ` · 搜索「${esc(state.q.trim())}」` : '');
+    $('#lib-count').innerHTML = `显示 <b>${list.length}</b> / ${state.items.length} 个组件` + (state.cat !== 'all' ? ` · ${esc(catZh(state.cat))}` : '') + (q ? ` · 搜索「${esc(state.q.trim())}」` : '');
     $('#empty').hidden = list.length > 0;
 
     lib.innerHTML = list.map((it) => {
       const fw = it.frameworks.length >= 6 ? '6 框架' : it.frameworks.join(' / ');
+      const hasDemo = !!DEMO_SLUGS[it.slug];
       return `
-      <a class="card" href="#country" data-slug="${esc(it.slug)}" ${highlightCard(it) ? 'aria-label="地标语言切换菜单（本页有实机）"' : ''}>
-        <div class="thumb"><img loading="lazy" src="${esc(it.thumb)}" alt="" width="480" height="360"><span class="badge">${esc(CAT_ZH[it.category] || it.category)}</span></div>
+      <a class="card" href="${hasDemo ? DEMO_SLUGS[it.slug] : '#library'}" data-slug="${esc(it.slug)}" data-demo="${hasDemo ? '1' : '0'}" ${it.slug === 'country-menu' ? 'aria-label="地标语言切换菜单（本页有实机）"' : ''}>
+        <div class="thumb"><img loading="lazy" src="${esc(it.thumb)}" alt="" width="480" height="360"><span class="badge">${esc(catZh(it.category))}${hasDemo ? ' · 有实机' : ''}</span></div>
         <div class="info">
           <p class="name"><span class="zh">${esc(it.name.zh)}</span><span class="en">${esc(it.name.en)}</span><span class="fw">${esc(fw)}</span><code class="slug">${esc(it.slug)}</code></p>
           <p class="text">${esc(it.description.zh)}</p>
@@ -93,21 +114,81 @@
     }).join('');
   }
 
+  /* ---- 组件详情弹窗（还没有站内实机的组件） ---- */
+  function componentPrompt(it) {
+    const fw = (it.frameworks || []).join(' / ');
+    const acts = (it.interactions || []).join(' / ');
+    return [
+      `请参考 ModuBox 组件库中「${it.name.zh}」（${it.name.en} / ${it.slug}）的交互，用我的框架实现一份。`,
+      '',
+      `一句话描述：${it.description.zh}`,
+      `英文描述：${it.description.en}`,
+      `分类：${catZh(it.category)}（${it.category}）`,
+      `可用框架：${fw}`,
+      `交互关键词：${acts}`,
+      '',
+      '要求：只保留核心交互，支持键盘操作，尊重 prefers-reduced-motion；给出可直接运行的最小示例。',
+    ].join('\n');
+  }
+
+  let compDialogReady = false;
+  function showCompDialog(it) {
+    const dialog = $('#comp-dialog');
+    if (!dialog || !it) return;
+    $('#comp-kicker').textContent = '组件详情 · ' + catZh(it.category);
+    $('#comp-title').textContent = it.name.zh;
+    $('#comp-en').textContent = it.name.en + ' · ' + it.slug;
+    $('#comp-desc').textContent = it.description.zh;
+    $('#comp-cat').textContent = catZh(it.category) + ' / ' + it.category;
+    $('#comp-fw').textContent = it.frameworks.length >= 6 ? '六种框架' : it.frameworks.join(' / ');
+    $('#comp-act').textContent = (it.interactions || []).join(' · ') || '—';
+    $('#comp-note').textContent = '这个组件在本站还没有实机演示，先收录目录与封面；可以复制提示词，让 AI 按描述做一份。';
+    dialog._item = it;
+    if (!compDialogReady) {
+      compDialogReady = true;
+      dialog.querySelectorAll('[data-comp-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+      dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+      $$('#comp-dialog')[0]?.addEventListener('close', () => {});
+      $('#comp-copy').addEventListener('click', async () => {
+        const btn = $('#comp-copy'); const label = btn.textContent;
+        const ok = await copyText(componentPrompt(dialog._item || {}));
+        btn.textContent = ok ? '已复制 ✓' : '复制失败';
+        setTimeout(() => { btn.textContent = label; }, 1500);
+      });
+    }
+    if (typeof dialog.showModal === 'function') { if (!dialog.open) dialog.showModal(); }
+    else dialog.setAttribute('open', '');
+  }
+
   function initLibrary() {
     const lib = $('#lib');
     if (!lib) return;
 
-    // 分类 chips
+    // 分类 chips（等目录加载后按真实条目生成）
     const cats = $('#cats');
-    cats.innerHTML = CATEGORIES.map((c) =>
-      `<button type="button" class="cat" role="tab" data-cat="${c.key}" aria-selected="${c.key === 'all'}">${esc(c.zh)}<span>${c.count}</span></button>`
-    ).join('');
+    function paintCats() {
+      cats.innerHTML = state.categories.map((c) =>
+        `<button type="button" class="cat" role="tab" data-cat="${esc(c.key)}" aria-selected="${c.key === state.cat}">${esc(c.zh)}<span>${c.count}</span></button>`
+      ).join('');
+    }
+    function selectCat(key) {
+      state.cat = state.categories.some((c) => c.key === key) ? key : 'all';
+      $$('.cat', cats).forEach((x) => x.setAttribute('aria-selected', String(x.dataset.cat === state.cat)));
+      renderLib();
+    }
     cats.addEventListener('click', (e) => {
       const b = e.target.closest('.cat'); if (!b) return;
-      state.cat = b.dataset.cat;
-      $$('.cat', cats).forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-      renderLib();
+      selectCat(b.dataset.cat);
     });
+
+    // 侧边栏里的「组件分类」：点击 = 切到那个分类并滚到组件库
+    const msbCats = $('#msb-cats');
+    if (msbCats) {
+      document.addEventListener('click', (e) => {
+        const a = e.target.closest('[data-cat-jump]');
+        if (a) selectCat(a.dataset.catJump);
+      });
+    }
 
     // 视图切换
     $$('.view-switch .vs').forEach((b) => b.addEventListener('click', () => {
@@ -125,19 +206,26 @@
       if (e.key === '/' && document.activeElement !== q && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); }
     });
 
-    // 点击卡片：country-menu 直接滚到实机；其余打开原站文档
+    // 点击卡片：有实机的直接滚到演示；其余弹出详情（可复制提示词）
     lib.addEventListener('click', (e) => {
       const a = e.target.closest('.card'); if (!a) return;
-      if (a.dataset.slug !== 'country-menu') {
-        e.preventDefault();
-        window.open('https://leibox.pantoria.cn/docs/animations/' + encodeURIComponent(a.dataset.slug), '_blank', 'noopener');
-      }
+      if (a.dataset.demo === '1') return; // 交给 href 锚点滚动
+      e.preventDefault();
+      const it = state.items.find((x) => x.slug === a.dataset.slug);
+      if (it) showCompDialog(it);
     });
 
     const loadCatalog = () => window.__CATALOG ? Promise.resolve(window.__CATALOG) : fetch('assets/catalog.json').then((r) => r.json());
     loadCatalog().then((d) => {
       state.items = d.items || [];
+      state.categories = computeCategories(state.items);
+      paintCats();
       renderLib();
+      if (msbCats) {
+        msbCats.innerHTML = state.categories.filter((c) => c.key !== 'all').map((c, i) =>
+          `<li class="msb-item" style="--i:${i + 12}"><a href="#library" data-cat-jump="${esc(c.key)}"><svg class="msb-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/></svg>${esc(c.zh)}<span class="msb-hint">${c.count}</span></a></li>`
+        ).join('');
+      }
     }).catch(() => { lib.innerHTML = '<p class="empty">组件目录加载失败（请通过本地 HTTP 服务打开本页）。</p>'; });
   }
 
@@ -231,13 +319,18 @@
   }
 
   /* -------------------------------------------------------------------------
-     5. 五种导航
+     5. 十种导航
      ------------------------------------------------------------------------- */
   const NAVS = [
     { slug: 'morphing-menu', zh: '双栏变形菜单', en: 'Morphing Menu', file: 'nav-morphing-menu', note: '点右上角菜单：左侧圆形“眼睛”放大变形，右栏滑入白色面板；菜单项里还有一层 Collections 子面板。' },
+    { slug: 'bouncy-bar', zh: '回弹导航条', en: 'Bouncy Bar', file: 'nav-bouncy-bar', note: '点顶部居中的导航条：它像胶囊一样回弹展开，露出五条链接；悬停「Our story」时右侧的照片会切换。' },
+    { slug: 'layered-drawer', zh: '叠色下拉导航', en: 'Layered Drawer', file: 'nav-layered-drawer', note: '点左上角菜单：五条蓝色色带依次从导航条下面落下铺满全屏，再展开分组链接。' },
     { slug: 'side-push', zh: '侧推导航', en: 'Side Push', file: 'nav-side-push', note: '点右上角 Menu：整页向右推开，左侧露出黑色菜单，链接逐条从下往上顶出来。' },
-    { slug: 'expanding-pill', zh: '胶囊展开导航', en: 'Expanding Pill', file: 'nav-expanding-pill', note: '点顶部胶囊：它自己向下拉伸成一张竖向抽屉菜单，圆心附近的书包图片跟着退到两侧。' },
     { slug: 'bottom-bar', zh: '底部伸展菜单', en: 'Bottom Bar', file: 'nav-bottom-bar', note: '点底部中间的圆点：一条窄条向上展开成浅色托盘，里面有主链接、次要链接和下载按钮。' },
+    { slug: 'serif-drawer', zh: '衬线侧抽屉', en: 'Serif Drawer', file: 'nav-serif-drawer', note: '点左上角 Menu：山景照片失焦变暗，衬线字体的链接一条条浮现，底部还有客服与政策入口。' },
+    { slug: 'diagonal-slide', zh: '斜切导航', en: 'Diagonal Slide', file: 'nav-diagonal-slide', note: '点右上角 Menu：深色菜单斜切着滑入，右侧链接悬停时左侧换一张作品图。' },
+    { slug: 'expanding-pill', zh: '胶囊展开导航', en: 'Expanding Pill', file: 'nav-expanding-pill', note: '点顶部胶囊：它自己向下拉伸成一张竖向抽屉菜单，圆心附近的书包图片跟着退到两侧。' },
+    { slug: 'page-drop', zh: '整页下沉导航', en: 'Page Drop', file: 'nav-page-drop', note: '点顶部「Our Selection」：整张首页缩小沉到底部，露出四张房源卡片；再点缩小的页面回到原样。' },
     { slug: 'push-down-drawer', zh: '下推式抽屉', en: 'Push-Down Drawer', file: 'nav-push-down-drawer', note: '点右上角按钮：黑色抽屉从顶部向下压出来，主视觉图被整体推低，三列链接 + 语言切换。' },
   ];
 
@@ -245,7 +338,7 @@
     const grid = $('#navs-grid');
     if (!grid) return;
     grid.innerHTML = NAVS.map((n, i) => `
-      <article class="nav-card${i === 0 ? ' wide' : ''}">
+      <article class="nav-card${i === 0 ? ' wide' : ''}" id="nav-${esc(n.slug)}">
         <div class="nav-shot"><iframe src="assets/nav/${n.file}.html" title="${esc(n.zh)} · ${esc(n.en)}" loading="lazy"></iframe></div>
         <div class="nav-meta">
           <div>
@@ -268,9 +361,62 @@
   }
 
   /* -------------------------------------------------------------------------
+     5b. 实用组件（侧边栏 / Toast / 确认框 / 标签页）
+     ------------------------------------------------------------------------- */
+  const UTILS = [
+    { slug: 'sidebar', zh: '左侧滑出侧边栏', en: 'Sidebar Drawer', file: 'sidebar.html', wide: true,
+      note: '只做左侧、从左往右弹出：遮罩、焦点陷阱、搜索过滤、分组折叠、深浅主题、左边缘右滑。本站左上角「目录」用的就是它。',
+      tags: ['从左往右弹出', '焦点陷阱', '搜索过滤', '本站正在使用'] },
+    { slug: 'toast', zh: '轻提示 Toast', en: 'Toast', file: 'toast.html',
+      note: '右上角滑入的小通知：自动消失，悬停暂停倒计时，最多堆 4 条，可带「撤销」操作。',
+      tags: ['自动消失', '悬停暂停', 'aria-live'] },
+    { slug: 'modal', zh: '确认对话框', en: 'Modal Dialog', file: 'modal.html',
+      note: '原生 dialog 的 showModal()：自带焦点陷阱与 Esc，补上动效、遮罩关闭与危险操作二次确认。',
+      tags: ['危险确认', '表单弹窗', '焦点归还'] },
+    { slug: 'tabs', zh: '标签页 Tabs', en: 'Tabs', file: 'tabs.html',
+      note: '会滑动的白色指示块：切换时 transform + width 一起过渡，键盘 ← → 切换，ARIA tablist。',
+      tags: ['键盘可达', '滑动指示块'] },
+  ];
+
+  function initUtils() {
+    const grid = $('#utils-grid');
+    if (!grid) return;
+    grid.innerHTML = UTILS.map((u) => `
+      <article class="nav-card util-card${u.wide ? ' wide' : ''}" id="util-${esc(u.slug)}">
+        <div class="nav-shot"><iframe src="${esc(u.file)}" title="${esc(u.zh)} · ${esc(u.en)}" loading="lazy"></iframe></div>
+        <div class="nav-meta">
+          <div>
+            <h3>${esc(u.zh)}<span class="en">${esc(u.en)}</span></h3>
+            <p>${esc(u.note)}</p>
+            <p class="util-tags">${u.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</p>
+          </div>
+          <div class="nav-actions">
+            ${u.slug === 'sidebar' ? '<button type="button" data-open-site-sidebar>打开本站侧边栏</button>' : ''}
+            <a href="${esc(u.file)}" target="_blank" rel="noreferrer">单页打开 ↗</a>
+          </div>
+        </div>
+      </article>`).join('');
+
+    grid.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-open-site-sidebar]')) return;
+      const panel = document.querySelector('.msb[data-msb="site"]');
+      panel?.__msb?.open();
+    });
+    // 侧边栏里的「实用组件」条目：滚动并轻微高亮对应卡片
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-practical-jump]');
+      if (!a) return;
+      const card = document.getElementById('util-' + a.dataset.practicalJump);
+      if (!card) return;
+      card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+      setTimeout(() => card.classList.remove('flash'), 1400);
+    });
+  }
+
+  /* -------------------------------------------------------------------------
      6. 「复制给 AI」提示词 + 下载 ZIP
      ------------------------------------------------------------------------- */
-  const CM_PROMPT = `请高保真复刻 LeiBox 的「地标语言切换菜单」（Landmark Language Menu / CountryMenu），并接入到我的项目里。
+  const CM_PROMPT = `请高保真实现一个「地标语言切换菜单」（Landmark Language Menu / CountryMenu），并接入到我的项目里。
 
 【它是什么】
 一张 232px 宽的圆角卡片菜单（MCP / 反馈 / 关注 三行，外加 主题、列数、语言 三个设置项）。右下角是一个「语言 · Language」选择器：
@@ -305,7 +451,7 @@
     // 极小的“仅存储”ZIP 打包器（无依赖）
     const enc = new TextEncoder();
     const files = [
-      { name: 'country-menu/README.md', data: enc.encode('# 地标语言切换菜单（复刻）\n\n双击 index.html 即可预览。\n\n- country-menu.html  演示页（?lang=de&dark=1&loop=1&preview=1）\n- country-menu.css   样式\n- country-menu.js    组件逻辑\n- assets/country-lands-data.js  七语言地标图层（script 全局变量，file:// 也能用）\n- assets/country-lands.json     同上（JSON 版）\n- assets/fw-snippets.json       六框架入口源码片段\n') },
+      { name: 'country-menu/README.md', data: enc.encode('# 地标语言切换菜单（ModuBox）\n\n双击 index.html 即可预览。\n\n- country-menu.html  演示页（?lang=de&dark=1&loop=1&preview=1）\n- country-menu.css   样式\n- country-menu.js    组件逻辑\n- assets/country-lands-data.js  七语言地标图层（script 全局变量，file:// 也能用）\n- assets/country-lands.json     同上（JSON 版）\n- assets/fw-snippets.json       六框架入口源码片段\n') },
       { name: 'country-menu/country-menu.html', data: enc.encode((await fetchText('country-menu.html')).replace(/\?v=[\w]+/g, '')) },
       { name: 'country-menu/country-menu.css', data: enc.encode(await fetchText('country-menu.css')) },
       { name: 'country-menu/country-menu.js', data: enc.encode(await fetchText('country-menu.js')) },
@@ -378,7 +524,7 @@
       try {
         const blob = await buildZip();
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = 'leibox-country-menu.zip'; document.body.appendChild(a); a.click(); a.remove();
+        const a = document.createElement('a'); a.href = url; a.download = 'modubox-country-menu.zip'; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
         zip.textContent = '已下载 ✓';
       } catch (err) {
@@ -392,6 +538,7 @@
   initLibrary();
   initCountry();
   initSource();
+  initUtils();
   initNavs();
   initCopyAi();
 })();

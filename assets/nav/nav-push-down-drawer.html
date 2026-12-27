@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>下推式抽屉</title>
 <style>
-html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden}
-body{position:relative}
-.nav-shell{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+html,body{margin:0;height:100%;background:transparent}
+body{display:grid;place-items:center;overflow:hidden}
+.nav-shell{position:relative;width:100%;height:100%;}
 .stage{position:absolute;left:0;top:0;width:660px;height:350px;transform-origin:top left}
 .motion-body{height:var(--motion-height);overflow:clip}
 .stage{position:relative;overflow:clip;isolation:isolate;transform-origin:top left;background:#fff;color:#141414;font:400 7px/1.3 NavGeist,Arial,sans-serif;letter-spacing:-.025em;text-align:left;--out:cubic-bezier(.21,.83,.23,1);--smooth:cubic-bezier(.72,0,.16,1);--snap:cubic-bezier(.18,.95,.25,1.08)}
@@ -130,7 +130,7 @@ nav{z-index:1;inset:20% 2% auto;display:grid;grid-template-columns:repeat(3,minm
       <small>FIELD NOTES<br>THE TUNNEL PROJECT</small>
       <div class="teasers"><button class="photo-card" data-action="Our Services" aria-label="Our Services"><img data-media="services" src="../nav/services.webp" alt="" draggable="false"><span data-copy>Our Services</span><i><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></i></button><button class="photo-card" data-action="Technology" aria-label="Technology"><img data-media="tech" src="../nav/tech.webp" alt="" draggable="false"><span data-copy>Technology</span><i><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></i></button></div>
     </main>
-    <header><strong>◩ OREWAY</strong><button class="toggle round-toggle bars-toggle" aria-controls="drawer" aria-expanded="false" aria-label="Open menu"><span class="persistent">Menu<i><i class="burger"></i></i></span></button></header>
+    <header><strong>◩ MODUBOX</strong><button class="toggle round-toggle bars-toggle" aria-controls="drawer" aria-expanded="false" aria-label="Open menu"><span class="persistent">Menu<i><i class="burger"></i></i></span></button></header>
     <nav id="drawer">
       <div class="links"><div class="row" style="--i:0"><button class="" data-action="Our Services" aria-label="Our Services"><span data-copy>Our Services</span></button></div><div class="row" style="--i:1"><button class="" data-action="Technology" aria-label="Technology"><span data-copy>Technology</span></button></div><div class="row" style="--i:2"><button class="" data-action="Safety" aria-label="Safety"><span data-copy>Safety</span></button></div></div>
       <div class="links"><div class="row" style="--i:0"><button class="" data-action="About us" aria-label="About us"><span data-copy>About us</span></button></div><div class="row" style="--i:1"><button class="" data-action="Blog" aria-label="Blog"><span data-copy>Blog</span></button></div><div class="row" style="--i:2"><button class="" data-action="Contact" aria-label="Contact"><span data-copy>Contact</span></button></div></div>
@@ -153,15 +153,36 @@ nav{z-index:1;inset:20% 2% auto;display:grid;grid-template-columns:repeat(3,minm
   new ResizeObserver(fit).observe(shell); fit();
   const toggle = stage.querySelector('.toggle');
   let open = false;
-  function setOpen(v){ open = !!v; stage.classList.toggle('open', open); toggle.setAttribute('aria-expanded', String(open)); toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); }
+  function setOpen(v){
+    open = !!v;
+    stage.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    if (!open) stage.removeAttribute('data-hover');
+  }
+  window.__navSetOpen = setOpen;
   stage.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
     if (btn === toggle) { e.stopPropagation(); setOpen(!open); return; }
-    if (btn && btn.dataset.action) { setOpen(false); }
-    else if (open && !e.target.closest('nav')) setOpen(false);
+    if (btn && btn.dataset.action) { setOpen(false); return; }
+    if (open && !e.target.closest('nav')) setOpen(false);
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) setOpen(false); });
-  window.__navSetOpen = setOpen;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { setOpen(false); toggle.focus({ preventScroll: true }); } });
+  // 悬停切换（斜切导航的影像、回弹导航的故事图）
+  stage.querySelectorAll('.links button').forEach((btn, i) => {
+    btn.addEventListener('pointerenter', () => { stage.dataset.hover = String(i); });
+    btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) stage.dataset.hover = String(i); });
+  });
+  const nav = stage.querySelector('nav');
+  if (nav) nav.addEventListener('pointerleave', () => { stage.removeAttribute('data-hover'); });
+  // 视频：进入视口再播放
+  const video = stage.querySelector('video');
+  if (video) {
+    video.muted = true;
+    const play = () => { video.classList.add('playing'); video.play().catch(() => {}); };
+    if (video.readyState >= 2) play(); else video.addEventListener('loadeddata', play, { once: true });
+    new IntersectionObserver(([en]) => { if (en.isIntersecting) video.play().catch(() => {}); else video.pause(); }).observe(stage);
+  }
 })();
 </script>
 </body>
