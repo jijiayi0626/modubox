@@ -4,7 +4,8 @@
 
 ## 在线访问
 
-- Cloudflare Worker：**https://leibox.xiaoyiy626.dpdns.org/**（worker：`leibox-replica`，脚本内嵌整站资源，一个 worker 兜住全部静态文件）
+- Cloudflare Worker：**https://leibox.xiaoyiy626.dpdns.org/**（主入口；worker：`leibox-replica`，脚本内嵌整站资源，一个 worker 兜住全部静态文件。备用 workers.dev：https://leibox-replica.mr-jijiayi.workers.dev/）
+- GitHub Pages（备用）：**https://jijiayi0626.github.io/leibox-replica/**；源码：https://github.com/jijiayi0626/leibox-replica
 
 ## 本地跑起来
 
